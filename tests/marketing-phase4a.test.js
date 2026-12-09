@@ -45,7 +45,7 @@ describe('Tier-3 fixed language + placeholder safety', () => {
     expect(() => brand.assertNoBannedFeeClaim('A 7% Advantage.Bid commission applies')).toThrow();
   });
   test('individual = 0% + 3% + 18%; storefront = 5% website / 9% marketplace, inclusive', () => {
-    expect(brand.render('individual_auction_fees', { processing_pct: '3%', buyer_premium_pct: '18%' })).toMatch(/no platform or seller fee \(0%\)/);
+    expect(brand.render('individual_auction_fees', { buyer_premium_pct: '18%' })).toMatch(/no platform or seller fee \(0%\)/);
     expect(brand.render('storefront_fees', { storefront_website_pct: '5%', storefront_marketplace_pct: '9%' })).toMatch(/5%.*own website.*9%.*marketplace.*inclusive/i);
   });
 });
@@ -169,7 +169,7 @@ describe('golden marketing fixtures F1–F15', () => {
   });
   test('F14 seller-acquisition CTA is a secondary kind; F15 internal-economics leak is blocked by QA', () => {
     expect(qa.detectPolicy('see our internal marketing ledger').some((f) => f.severity === 'S4')).toBe(true);
-    expect(brand.TEMPLATES.individual_seller_marketing).toMatch(/No seller fees charged from Advantage\.Bid/);
+    expect(brand.TEMPLATES.individual_seller_marketing).toMatch(/Zero seller fees/);
   });
 });
 

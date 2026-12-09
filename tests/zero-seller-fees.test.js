@@ -1,0 +1,103 @@
+'use strict';
+
+/**
+ * Zero Seller Fees (owner decision 2026-12-09): individual sellers keep 100% of the hammer price; Advantage.Bid
+ * absorbs the actual card-processing cost. Professional auction, Auction Partner and storefront pricing are unchanged.
+ */
+const fs = require('fs');
+const path = require('path');
+const read = (...p) => fs.readFileSync(path.join(__dirname, '..', ...p), 'utf8');
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-secret-min-32-chars-aaaaaaaaaaaaaaaa';
+
+const billing = require('../src/services/billingTermsService');
+const engine = require('../src/services/settlementEngine');
+
+describe('individual v2 settlement with the frozen 0 processing rate', () => {
+  const ind = (h, bp, bps = 0) => billing.settlement({ sellerType: 'private', hammerCents: h, buyerPremiumCents: bp, processingFeeBps: bps, pricingModel: 'v2_separated' });
+  test('seller receives 100% of the hammer; buyer premium unchanged at 18%', () => {
+    const s = ind(10000, 1800);
+    expect(s.processing_fee_cents).toBe(0);
+    expect(s.platform_fee_cents).toBe(0);
+    expect(s.seller_payout_cents).toBe(10000);
+    expect(s.buyer_total_cents).toBe(11800);
+    expect(s.advantage_revenue_cents).toBe(1800); // 100% of the buyer premium; processing cost is Advantage's expense
+  });
+  test('a $1 lot pays the seller the full $1', () => {
+    expect(ind(100, 18).seller_payout_cents).toBe(100);
+  });
+  test('an auction frozen BEFORE the change keeps its 3% (previously published auctions are unchanged)', () => {
+    const s = ind(10000, 1800, 300);
+    expect(s.processing_fee_cents).toBe(300);
+    expect(s.seller_payout_cents).toBe(9700);
+  });
+  test('professional pricing is unchanged: 4% + 3%', () => {
+    const s = billing.settlement({ sellerType: 'auction_house', hammerCents: 10000, buyerPremiumCents: 1500, platformFeeBps: 400, processingFeeBps: 300, pricingModel: 'v2_separated' });
+    expect(s.platform_fee_cents).toBe(400);
+    expect(s.processing_fee_cents).toBe(300);
+    expect(s.seller_payout_cents).toBe(10000 + 1500 - 400 - 300);
+  });
+});
+
+describe('settlement workbench: actual Stripe cost still recorded, not deducted', () => {
+  const base = { grossSalesCents: 10000, buyerPaymentsExpectedCents: 11800, buyerPaymentsCollectedCents: 11800, refundsCents: 0, marketingDeductionCents: 0, adjustments: [], sellerType: 'private', sellerPlatformFeeBps: 0, stripeFeeCents: 372, advantagePremiumCollectedCents: 1800, pricingModel: 'v2_separated', processingFeeBps: 0 };
+  test('individual: nothing deducted; actual Stripe cost kept for reconciliation', () => {
+    const t = engine.computeSettlementTotals(base);
+    expect(t.credit_card_processing_fee_cents).toBe(0);
+    expect(t.actual_stripe_cost_cents).toBe(372);
+    expect(t.net_seller_proceeds_cents).toBe(11800 - 1800); // hammer; the buyer premium is Advantage's
+  });
+});
+
+describe('pricing configuration', () => {
+  jest.resetModules();
+  jest.doMock('../src/services/configService', () => ({ get: jest.fn().mockResolvedValue(null), setPlatformConfig: jest.fn() }));
+  const svc = require('../src/services/pricingConfigService');
+  afterAll(() => jest.dontMock('../src/services/configService'));
+  test('individual processing defaults to 0; the professional rate stays 3%', async () => {
+    expect(await svc.currentIndividualProcessingBps()).toBe(0);
+    expect(await svc.currentProcessingBps()).toBe(300);
+    const p = await svc.getPricing();
+    expect(p.auction.individual.total_seller_deduction_bps).toBe(0);
+    expect(p.auction.professional.total_seller_deduction_bps).toBe(700);
+  });
+  test('Super Admin can edit it (audited route, range checked); it is frozen at publish by seller type', () => {
+    expect(read('src', 'routes', 'adminPricing.js')).toMatch(/pricing\.auction\.individual\.processing_fee_bps/);
+    expect(read('src', 'services', 'auctionService.js')).toMatch(/isPro \? await pricingConfig\.currentProcessingBps\(\) : await pricingConfig\.currentIndividualProcessingBps\(\)/);
+  });
+});
+
+describe('public copy no longer says individual sellers pay a 3% processing fee', () => {
+  const pages = ['start-selling', 'how-sellers-get-paid', 'seller-faq', 'how-it-works', 'seller-pilot', 'downsizing-liquidation', 'after-estate-sale'];
+  test.each(pages)('%s', (name) => {
+    const html = read('public', name + '.html');
+    expect(html).not.toMatch(/Individual sellers pay no platform fee/i);
+    expect(html).not.toMatch(/Payment processing fee \(3%\)/i);
+    expect(html).not.toMatch(/only (a )?(seller-side )?deduction/i);
+  });
+  test('zero seller fees headline is on the individual funnel pages and uses no em dashes', () => {
+    for (const n of ['start-selling', 'how-sellers-get-paid', 'seller-faq']) {
+      const html = read('public', n + '.html');
+      expect(html).toMatch(/zero seller fees/i);
+    }
+    const start = read('public', 'start-selling.html');
+    expect(start).toMatch(/ZERO SELLER FEES/);
+    expect(read('src', 'lib', 'marketingBrandLanguage.js')).not.toMatch(/\{\{processing_pct\}\}.*individual|individual.*\{\{processing_pct\}\}/);
+  });
+  test('professional pages still state their 4% + 3%', () => {
+    expect(read('public', 'professional-sellers.html')).toMatch(/3% payment processing/);
+    const faq = read('public', 'faq.html');
+    expect(faq).toMatch(/4% Advantage.Bid platform fee and a 3% payment processing fee/);
+    expect(faq).toMatch(/individual sellers, there are zero seller fees/);
+  });
+});
+
+describe('admin economics visibility', () => {
+  const r = read('src', 'routes', 'adminPricing.js');
+  test('read-only economics endpoint is permission-gated and reports premium, actual Stripe cost and net', () => {
+    expect(r).toMatch(/router\.get\('\/zero-fee-economics', requirePermission\('seller_platform_fee\.view'\)/);
+    expect(r).toMatch(/gross_buyer_premium_cents/);
+    expect(r).toMatch(/actual_processing_expense_cents/);
+    expect(r).toMatch(/net_platform_revenue_cents/);
+    expect(r).toMatch(/payments_without_recorded_fee/);
+  });
+});

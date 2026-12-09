@@ -62,7 +62,7 @@ describe('seller-settlements.html (static UI)', () => {
     // Platform + processing explained separately (no "actual Stripe pass-through" framing).
     expect(HTML).toContain('Advantage.Bid Platform/Software Fee');
     expect(HTML).toContain('Payment Processing');
-    expect(HTML).toContain('3% payment-processing fee on the hammer price');
+    expect(HTML).toContain('no payment processing fee on auctions published under Zero Seller Fees');
     expect(HTML).not.toContain('Only the actual payment processing costs charged by Stripe are recovered.');
     expect(HTML).toContain('Coming in a Future Update');
     expect(HTML).toContain('Not Available');

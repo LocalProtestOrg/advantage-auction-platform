@@ -278,9 +278,9 @@ describe('reasoning-heavy turns never end empty, holding-only or cut off by the 
 
 // ── live public rules by menu choice ───────────────────────────────────────────────────────────────────
 describe('core public rules in call context (live pricing; account access unchanged)', () => {
-  afterAll(async () => { await q(`DELETE FROM platform_config WHERE key = 'pricing.auction.processing_fee_bps'`); });
+  afterAll(async () => { await q(`DELETE FROM platform_config WHERE key IN ('pricing.auction.processing_fee_bps','pricing.auction.individual.processing_fee_bps')`); });
   test('seller calls carry selling, fee and payout rules with the CURRENT admin processing fee; answering needs no lookup round-trip', async () => {
-    await setCfg('pricing.auction.processing_fee_bps', 350);
+    await setCfg('pricing.auction.processing_fee_bps', 350); await setCfg('pricing.auction.individual.processing_fee_bps', 350);
     const m = model([{ text: 'For your own items there is no platform fee, just a 3.5% processing fee.' }]);
     const s = await sim.start({ actorId: ADMIN, routingReason: 'seller' }, { client: m.client });
     await sim.say(s.call_id, ADMIN, 'What are the seller fees for my own stuff?');
@@ -288,18 +288,20 @@ describe('core public rules in call context (live pricing; account access unchan
     expect(block).toBeTruthy();
     expect(block.cache_control).toEqual({ type: 'ephemeral' });
     expect(block.text).toMatch(/\[selling\]/); expect(block.text).toMatch(/\[seller_fees\]/); expect(block.text).toMatch(/\[payouts\]/);
-    expect(block.text).toMatch(/Individual sellers: no platform fee; the standard 3\.50% payment-processing fee/);
+    expect(block.text).toMatch(/Individual sellers hosting their own online auctions: no platform fee or commission; a 3\.50% payment-processing fee/);
     expect(block.text).toMatch(/still needs the right tool and the caller's verification/);
     expect(m.calls).toHaveLength(1);   // one model call: no get_platform_rules round-trip
     await sim.end(s.call_id, ADMIN);
   });
   test('the rules tool uses the same live pricing (no second hard-coded source)', async () => {
-    await setCfg('pricing.auction.processing_fee_bps', 350);
+    await setCfg('pricing.auction.processing_fee_bps', 350); await setCfg('pricing.auction.individual.processing_fee_bps', 350);
     const r = await tools.run('get_platform_rules', { topic: 'seller_fees' }, { channel: 'chat' });
-    expect(r.seller_fees.facts.join(' ')).toMatch(/3\.50% payment-processing fee/);
-    expect(platformFacts.getFacts('seller_fees').seller_fees.facts.join(' ')).toMatch(/3% payment-processing fee/);   // code default stays the fallback
-    await q(`DELETE FROM platform_config WHERE key = 'pricing.auction.processing_fee_bps'`);
-    expect((await platformFacts.getCurrentFacts('seller_fees')).seller_fees.facts.join(' ')).toMatch(/the standard 3% payment-processing fee/);
+    expect(r.seller_fees.facts.join(' ')).toMatch(/a 3\.50% payment-processing fee on the hammer price is deducted/);
+    expect(platformFacts.getFacts('seller_fees').seller_fees.facts.join(' ')).toMatch(/ZERO SELLER FEES/);   // code default stays the fallback
+    await q(`DELETE FROM platform_config WHERE key IN ('pricing.auction.processing_fee_bps','pricing.auction.individual.processing_fee_bps')`);
+    const cur = (await platformFacts.getCurrentFacts('seller_fees')).seller_fees.facts.join(' ');
+    expect(cur).toMatch(/ZERO SELLER FEES/);
+    expect(cur).toMatch(/3% payment processing/);   // the Professional rate is unchanged
   });
   test('buyer calls carry bidding, premium, payment and pickup rules; "other" carries only contact and account basics', async () => {
     const mb = model([{ text: 'Sure.' }]);
@@ -369,7 +371,7 @@ describe('seller guidance: lot minimum, dimensions, easy listing, benefits, mark
     expect(t('bidding')).toMatch(/The trigger is always 2 minutes or less, whatever time the caller mentions/);
     expect(t('bidding')).toMatch(/Bids are binding \(Terms of Service section 10\)/);
     expect(t('bidding')).toMatch(/Advantage\.Bid may reject or cancel bids in its sole discretion/);
-    expect(t('payment')).toMatch(/Buyers never pay the payment-processing fee: that is a SELLER fee .* for Individual and Professional Sellers alike/);
+    expect(t('payment')).toMatch(/Buyers never pay a separate payment-processing fee\. For Professional Sellers that fee is deducted from seller proceeds; for Individual Sellers it is not deducted at all/);
     expect(t('payment')).toMatch(/Uploading alone does not make purchases exempt/);
     expect(t('buyer_premium')).toMatch(/Do not tell buyers who receives the premium/);
     expect(t('buyer_policies')).toMatch(/sold as is, where is, with all faults/);
@@ -418,7 +420,7 @@ describe('seller guidance: lot minimum, dimensions, easy listing, benefits, mark
     expect(b).toMatch(/search-engine-friendly auction and lot pages/);
     expect(b).toMatch(/ending-soon reminder/);
     expect(b).toMatch(/card on file is charged automatically when the auction closes, so the seller never has to chase or collect payments/);
-    expect(b).toMatch(/INDIVIDUAL Seller facts \(state only what was asked, as facts, never as a pitch\): no commission and nothing to pay upfront to list, only a 3% processing fee/);
+    expect(b).toMatch(/INDIVIDUAL Seller facts \(state only what was asked, as facts, never as a pitch\): ZERO SELLER FEES/);
     expect(b).toMatch(/PROFESSIONAL Sellers in particular \(lead with the seller's own business benefit\)/);
     expect(b).toMatch(/embeddable auction widget, so the same auctions appear on their site and on the Advantage\.Bid marketplace at the same time/);
     expect(b).toMatch(/WHEN YOU MAY USE THESE \(owner hard stop 2026-11-06\): benefits are only for a legitimate commercial business/);
@@ -457,18 +459,18 @@ describe('seller guidance: lot minimum, dimensions, easy listing, benefits, mark
     expect(engine.systemPrompt({ channel: 'chat' })).not.toMatch(/SELLER QUESTIONS ON A CALL/);
   });
   test('seller calls pre-load the benefits with the live processing fee; account data still needs verification', async () => {
-    await setCfg('pricing.auction.processing_fee_bps', 350);
+    await setCfg('pricing.auction.processing_fee_bps', 350); await setCfg('pricing.auction.individual.processing_fee_bps', 350);
     const m = model([{ text: 'For your own items there is no commission.' }]);
     const s = await sim.start({ actorId: ADMIN, routingReason: 'seller' }, { client: m.client });
     await sim.say(s.call_id, ADMIN, 'Why should I sell with you?');
     const block = m.calls[0].system.find((b) => /^CORE PUBLIC RULES/.test(b.text)).text;
     expect(block).toMatch(/\[seller_benefits\] Marketing and exposure/);
-    expect(block).toMatch(/\[seller_benefits\] INDIVIDUAL Seller facts \(state only what was asked, as facts, never as a pitch\): no commission and nothing to pay upfront to list, only a 3\.50% processing fee/);
+    expect(block).toMatch(/\[seller_benefits\] INDIVIDUAL Seller facts \(state only what was asked, as facts, never as a pitch\): no platform fee or commission; a 3\.50% payment-processing fee/);
     expect(block).toMatch(/\[seller_benefits\] WHEN YOU MAY USE THESE/);
     expect(block).toMatch(/\[payouts\] HOW SELLERS GET PAID/);
     expect((m.calls[0].tools || []).map((t) => t.name).some((n) => n.startsWith('get_my_'))).toBe(false);
     await sim.end(s.call_id, ADMIN);
-    await q(`DELETE FROM platform_config WHERE key = 'pricing.auction.processing_fee_bps'`);
+    await q(`DELETE FROM platform_config WHERE key IN ('pricing.auction.processing_fee_bps','pricing.auction.individual.processing_fee_bps')`);
   });
 });
 

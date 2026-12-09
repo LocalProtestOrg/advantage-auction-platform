@@ -65,8 +65,8 @@
         <div class="val" id="ind-platform">—</div>
       </div>
       <div class="row">
-        <div class="lbl">Credit-Card / Payment-Processing Fee <span class="pill ro">Read-only</span><small>Same processing rate as professional</small></div>
-        <div class="val" id="ind-proc">—</div>
+        <div class="lbl">Credit-Card / Payment-Processing Fee Deducted From Seller <span class="pill edit">Editable</span><small>Zero Seller Fees standard: 0%. Advantage.Bid absorbs the actual card cost (recorded per payment for reconciliation). Applies to new auctions at publish only.</small></div>
+        <div><input type="number" id="ind-proc-in" step="0.01" min="0" max="25"> % <button data-key="pricing.auction.individual.processing_fee_bps" data-input="ind-proc-in">Save</button> <span class="val" id="ind-proc"></span></div>
       </div>
       <div class="row">
         <div class="lbl">Standard Buyer's Premium <span class="pill ro">Read-only</span><small>Paid by the buyer, retained by Advantage.Bid — not a seller fee</small></div>
@@ -107,6 +107,7 @@
     document.getElementById('pro-total').textContent = pct(p.total_seller_deduction_bps);
     document.getElementById('ind-platform').textContent = pct(i.platform_fee_bps);
     document.getElementById('ind-proc').textContent = pct(i.processing_fee_bps);
+    document.getElementById('ind-proc-in').value = (i.processing_fee_bps/100);
     document.getElementById('ind-bp').textContent = pct(i.buyer_premium_bps);
     document.getElementById('ind-total').textContent = pct(i.total_seller_deduction_bps);
     document.getElementById('sf-fee').textContent = pct(d.storefront.website_fee_bps) + ' seller website / ' + pct(d.storefront.marketplace_fee_bps) + ' marketplace (processing included)';

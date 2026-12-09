@@ -46,7 +46,7 @@ describe('Decision 1: seller fee wording', () => {
   test('fee pages state the individual fee exactly and point professionals to their agreement', () => {
     for (const f of ['faq.html', 'how-sellers-get-paid.html', 'seller-faq.html', 'start-selling.html', 'how-it-works.html']) {
       const html = read(f);
-      expect([f, /3% payment processing/i.test(html)]).toEqual([f, true]);
+      expect([f, /zero seller fees/i.test(html)]).toEqual([f, true]);   // Zero Seller Fees (owner decision 2026-12-09)
       expect([f, /Professional Seller agreement/.test(html)]).toEqual([f, true]);
     }
   });
@@ -59,14 +59,14 @@ describe('Decision 1: seller fee wording', () => {
     const raw = fs.readFileSync(path.join(PUB, 'how-sellers-get-paid.html'), 'utf8');
     const metas = raw.match(/<meta[^>]+(description|keywords)[^>]*>/gi).join('\n');
     expect(metas).not.toMatch(/at launch|approximate/i);
-    expect(metas).toMatch(/Individual sellers pay no platform fee or commission/);
+    expect(metas).toMatch(/Zero seller fees for individual sellers/);
   });
-  test('worked payout examples use exactly 3% of the hammer price (rounded)', () => {
+  test('worked payout examples show no deduction: payout equals the hammer total', () => {
     const html = read('how-sellers-get-paid.html');
-    for (const [hammer, fee] of [['1,350', '41'], ['2,480', '74'], ['4,920', '148']]) {
+    for (const hammer of ['1,350', '2,480', '4,920']) {
       expect(html).toContain('$' + hammer);
-      expect(html).toContain('− $' + fee);
     }
+    expect(html).not.toContain('Payment processing fee (3%)');
   });
 });
 

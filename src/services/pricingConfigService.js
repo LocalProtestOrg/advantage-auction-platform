@@ -19,6 +19,7 @@ const KEYS = Object.freeze({
   PROCESSING_BPS:          'pricing.auction.processing_fee_bps',
   INDIVIDUAL_PLATFORM_BPS: 'pricing.auction.individual.platform_fee_bps',
   INDIVIDUAL_BP_BPS:       'pricing.auction.individual.buyer_premium_bps',
+  INDIVIDUAL_PROCESSING_BPS: 'pricing.auction.individual.processing_fee_bps',
   ESTATE_SALE_CENTS:       'pricing.estate_sale.price_cents',
   APPRAISER_CENTS:         'pricing.appraiser.price_cents',
 });
@@ -27,6 +28,9 @@ const DEFAULTS = Object.freeze({
   [KEYS.PROCESSING_BPS]: 300,
   [KEYS.INDIVIDUAL_PLATFORM_BPS]: 0,
   [KEYS.INDIVIDUAL_BP_BPS]: 1800,
+  // Owner decision 2026-12-09 (Zero Seller Fees): individual sellers keep 100% of the hammer; Advantage.Bid absorbs the
+  // actual card-processing cost. 0 = nothing deducted. Frozen per auction at publish; the Professional rate is unchanged.
+  [KEYS.INDIVIDUAL_PROCESSING_BPS]: 0,
   [KEYS.ESTATE_SALE_CENTS]: 3900,
   [KEYS.APPRAISER_CENTS]: 1999,
 });
@@ -46,9 +50,9 @@ async function getInt(key) {
 
 // The full CURRENT standard pricing model. Components stay separate; totals are derived here.
 async function getPricing() {
-  const [proPlatform, processing, indPlatform, indBp, estate, appraiser] = await Promise.all([
+  const [proPlatform, processing, indPlatform, indBp, indProcessing, estate, appraiser] = await Promise.all([
     getInt(KEYS.PRO_PLATFORM_BPS), getInt(KEYS.PROCESSING_BPS), getInt(KEYS.INDIVIDUAL_PLATFORM_BPS),
-    getInt(KEYS.INDIVIDUAL_BP_BPS), getInt(KEYS.ESTATE_SALE_CENTS),
+    getInt(KEYS.INDIVIDUAL_BP_BPS), getInt(KEYS.INDIVIDUAL_PROCESSING_BPS), getInt(KEYS.ESTATE_SALE_CENTS),
     getInt(KEYS.APPRAISER_CENTS),
   ]);
   return {
@@ -60,9 +64,9 @@ async function getPricing() {
       },
       individual: {
         platform_fee_bps: indPlatform,
-        processing_fee_bps: processing,
+        processing_fee_bps: indProcessing,
         buyer_premium_bps: indBp,
-        total_seller_deduction_bps: indPlatform + processing, // DERIVED
+        total_seller_deduction_bps: indPlatform + indProcessing, // DERIVED (0 under Zero Seller Fees)
       },
     },
     // Storefront commission by sales channel (owner decision 2026-11-03): fixed in code (storefrontChannelService.FEE_BPS) and
@@ -74,8 +78,10 @@ async function getPricing() {
   };
 }
 
-// The processing bps that a NEW auction snapshot should freeze (same for pro + individual).
+// The PROFESSIONAL processing bps a NEW auction snapshot freezes (pricing agreements read this too).
 async function currentProcessingBps() { return getInt(KEYS.PROCESSING_BPS); }
+// The INDIVIDUAL seller processing bps a NEW auction snapshot freezes (0 = Zero Seller Fees).
+async function currentIndividualProcessingBps() { return getInt(KEYS.INDIVIDUAL_PROCESSING_BPS); }
 // The professional platform default (per-seller override still wins upstream).
 async function currentProPlatformBps() { return getInt(KEYS.PRO_PLATFORM_BPS); }
 
@@ -91,4 +97,4 @@ async function setBps(key, bps, opts = {}) {
   return n;
 }
 
-module.exports = { KEYS, DEFAULTS, MAX_BPS, getInt, getPricing, currentProcessingBps, currentProPlatformBps, setBps };
+module.exports = { KEYS, DEFAULTS, MAX_BPS, getInt, getPricing, currentProcessingBps, currentIndividualProcessingBps, currentProPlatformBps, setBps };
