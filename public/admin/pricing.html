@@ -65,7 +65,7 @@
         <div class="val" id="ind-platform">—</div>
       </div>
       <div class="row">
-        <div class="lbl">Credit-Card / Payment-Processing Fee Deducted From Seller <span class="pill edit">Editable</span><small>Zero Seller Fees standard: 0%. Advantage.Bid absorbs the actual card cost (recorded per payment for reconciliation). Applies to new auctions at publish only.</small></div>
+        <div class="lbl">Credit-Card / Payment-Processing Fee Deducted From Seller <span class="pill edit">Editable</span><small>Zero Seller Fees standard: 0%. Advantage.Bid absorbs the actual card cost (recorded per payment for reconciliation). Applies to new auctions at publish only. Public pages and Sasha state Zero Seller Fees: any value above 0 requires you to confirm the public copy is being changed too.</small></div>
         <div><input type="number" id="ind-proc-in" step="0.01" min="0" max="25"> % <button data-key="pricing.auction.individual.processing_fee_bps" data-input="ind-proc-in">Save</button> <span class="val" id="ind-proc"></span></div>
       </div>
       <div class="row">
@@ -129,9 +129,14 @@
       var pctVal = Number(document.getElementById(btn.getAttribute('data-input')).value);
       if(!isFinite(pctVal) || pctVal<0 || pctVal>25){ msg('Enter a percentage between 0 and 25.', true); return; }
       var bps = Math.round(pctVal*100);
+      var ack = false;
+      if(key === 'pricing.auction.individual.processing_fee_bps' && bps > 0){
+        ack = confirm('Public pages, Sasha and advertising state Zero Seller Fees for individual sellers. A rate above 0 contradicts them. Have the public pages and advertising been changed? Press OK only if so.');
+        if(!ack){ return; }
+      }
       btn.disabled=true;
       try{
-        var r = await fetch('/api/admin/pricing', { method:'PUT', headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}, body: JSON.stringify({ key: key, bps: bps }) });
+        var r = await fetch('/api/admin/pricing', { method:'PUT', headers:{'Content-Type':'application/json',Authorization:'Bearer '+tok}, body: JSON.stringify({ key: key, bps: bps, acknowledge_public_claims: ack }) });
         var d = await r.json();
         if(!r.ok || !d.success){ msg((d && d.message) || 'Save failed.', true); btn.disabled=false; return; }
         render(d.data); msg('Saved. New auctions will use the updated rate.');

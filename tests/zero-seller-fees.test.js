@@ -101,3 +101,27 @@ describe('admin economics visibility', () => {
     expect(r).toMatch(/payments_without_recorded_fee/);
   });
 });
+
+describe('admin rate cannot silently contradict the public Zero Seller Fees claims', () => {
+  jest.resetModules();
+  const setCfg = jest.fn();
+  jest.doMock('../src/services/configService', () => ({ get: jest.fn().mockResolvedValue(null), setPlatformConfig: setCfg }));
+  const svc = require('../src/services/pricingConfigService');
+  afterAll(() => jest.dontMock('../src/services/configService'));
+  const K = 'pricing.auction.individual.processing_fee_bps';
+  test('a rate above 0 is refused (409) without the explicit acknowledgement; nothing is written', async () => {
+    await expect(svc.setBps(K, 300)).rejects.toMatchObject({ status: 409, code: 'PUBLIC_CLAIMS_CONFLICT' });
+    expect(setCfg).not.toHaveBeenCalled();
+  });
+  test('acknowledged change is allowed; 0 never needs acknowledgement; the professional key is unaffected', async () => {
+    await svc.setBps(K, 300, { acknowledgePublicClaims: true });
+    await svc.setBps(K, 0);
+    await svc.setBps('pricing.auction.processing_fee_bps', 350);
+    expect(setCfg).toHaveBeenCalledTimes(3);
+  });
+  test('route passes the flag, audits it, and a public read-only endpoint reports whether the claim is currently true', () => {
+    expect(read('src', 'routes', 'adminPricing.js')).toMatch(/acknowledge_public_claims/);
+    expect(read('src', 'routes', 'adminPricing.js')).toMatch(/zero_seller_fees_active/);
+    expect(read('src', 'routes', 'public.js')).toMatch(/'\/pricing\/individual-seller'/);
+  });
+});

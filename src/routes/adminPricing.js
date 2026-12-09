@@ -79,16 +79,17 @@ router.put('/', requirePermission('seller_platform_fee.manage'), async (req, res
       return res.status(400).json({ success: false, message: 'That pricing value cannot be edited here.' });
     }
     const oldVal = await pricingConfig.getInt(key);           // pre-change value for the audit trail
-    const newVal = await pricingConfig.setBps(key, bps, { actor: req.user, source: 'PUT /api/admin/pricing' });   // 400 on bad input; 403 unless platform owner
+    const newVal = await pricingConfig.setBps(key, bps, { actor: req.user, source: 'PUT /api/admin/pricing', acknowledgePublicClaims: (req.body || {}).acknowledge_public_claims === true });   // 400 on bad input; 403 unless platform owner; 409 if it would contradict the Zero Seller Fees claims
     await auditService.logEvent(db, {
       eventType: 'pricing.rate_changed', entityType: 'platform_config', entityId: null,
       actorId: req.user.id,
-      metadata: { key, label: EDITABLE[key], old_bps: oldVal, new_bps: newVal },
+      metadata: { key, label: EDITABLE[key], old_bps: oldVal, new_bps: newVal,
+        ...(key === pricingConfig.KEYS.INDIVIDUAL_PROCESSING_BPS ? { zero_seller_fees_active: newVal === 0, public_claims_acknowledged: newVal > 0 } : {}) },
     });
     const pricing = await pricingConfig.getPricing();
     return res.json({ success: true, data: pricing, changed: { key, old_bps: oldVal, new_bps: newVal } });
   } catch (err) {
-    if (err && (err.status === 400 || err.status === 403)) return res.status(err.status).json({ success: false, message: err.message });
+    if (err && (err.status === 400 || err.status === 403 || err.status === 409)) return res.status(err.status).json({ success: false, message: err.message, code: err.code });
     next(err);
   }
 });

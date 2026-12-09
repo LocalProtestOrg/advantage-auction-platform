@@ -92,8 +92,15 @@ async function setBps(key, bps, opts = {}) {
     const e = new Error('Rate must be an integer between 0 and ' + MAX_BPS + ' basis points.');
     e.status = 400; e.code = 'INVALID_RATE'; throw e;
   }
+  // Zero Seller Fees guard: public pages, Sasha and the advertising all promise 0 for individual sellers. A rate above 0
+  // contradicts them, so it is refused unless the caller explicitly confirms the public claims are being changed too.
+  const { acknowledgePublicClaims, ...cfgOpts } = opts;
+  if (key === KEYS.INDIVIDUAL_PROCESSING_BPS && n > 0 && acknowledgePublicClaims !== true) {
+    const e = new Error('Public pages, advertising and Sasha state Zero Seller Fees for individual sellers. Setting a rate above 0 contradicts them. Update the public copy first, then confirm the acknowledgement to save.');
+    e.status = 409; e.code = 'PUBLIC_CLAIMS_CONFLICT'; throw e;
+  }
   // pricing.* is a sensitive key: platform owner only, audited and reported to the owner (configService).
-  await configService.setPlatformConfig(key, n, { category: 'pricing', adminPath: '/admin/pricing.html', ...opts });
+  await configService.setPlatformConfig(key, n, { category: 'pricing', adminPath: '/admin/pricing.html', ...cfgOpts });
   return n;
 }
 
