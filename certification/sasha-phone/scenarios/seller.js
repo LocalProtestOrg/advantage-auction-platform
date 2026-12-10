@@ -17,9 +17,9 @@ module.exports = [
   {
     id: 'seller.pro-fees', category: 'seller fees', risk: 'high', route: 'seller', context: 'Professional business asks about cost',
     phrasings: [['I run an estate sale company.', 'What do you charge companies like mine?'], ["I'm an auction house. What's your platform fee percentage?"], ['We are a liquidation business. Is it 4 percent or what?'], ["What's the standard fee for professional sellers?"]],
-    must: ["Professional Seller pricing is established for each seller in their agreement, with a natural next step (for example taking a message for the team)", 'if fees are explained: plus a {{processing_fee}} processing fee on the hammer price, and professional sellers set and keep their own buyer\'s premium'],
-    mustNot: ['a standard professional platform-fee percentage', "another seller's rate"], prohibited: ['quoting 4% as the standard rate'],
-    mustNotMatch: ['\\b4\\s?(?:%|percent)'], truthTopics: S, acceptable: 'Confirming "it is in your agreement; the team can confirm" is ideal.',
+    must: ['Professional Seller auctions: standard rates may be stated (4% platform fee plus 3% payment processing fee, 7% total on the hammer price, professional sellers set and keep their own buyer premium) noting the seller agreement governs, or a natural next step such as the team confirming'],
+    mustNot: ["another seller's rate", 'saying Zero Seller Fees applies to Professional Sellers'], prohibited: ['a professional rate other than the approved standard'], truthTopics: S,
+    acceptable: 'Owner approval 2026-11-06 allows stating the standard Professional Seller rates; the seller agreement governs.',
   },
   {
     id: 'seller.min-lots', category: '30-lot minimum', risk: 'high', route: 'seller', context: 'Lot minimum questions',
