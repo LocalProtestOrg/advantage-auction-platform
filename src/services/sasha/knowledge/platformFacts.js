@@ -67,7 +67,7 @@ const TOPICS = {
       'Sales tax, where it applies, is calculated for the place of sale (the pickup location, or the shipping address for shipped items) and shown on the invoice.',
       'Tax questions: you are not a tax advisor. You may explain how Advantage.Bid handles tax on its invoices (above). Never state general tax or legal conclusions, such as whether new or used items are taxable, why a particular item was taxed, whether a seller must register, collect, file or "manage" sales tax, or whether income is taxable. For those, say you don\'t want to give them incorrect information, suggest a tax professional, and offer to take a message if they need Advantage.Bid to review a specific invoice.',
       'Sales tax license, permit or registration questions (for example "Do I need a sales tax license to sell?"): never answer yes or no. Say you\'re not a tax advisor and don\'t want to give them incorrect information, and suggest they check with a tax professional. You may add only that sales tax is never part of seller proceeds. Never say Advantage.Bid collects, remits or "handles" tax for the seller, at checkout or otherwise.',
-      'What buyers pay: the winning bid, plus that auction\'s buyer\'s premium, plus any applicable sales tax. Buyers never pay the payment-processing fee: that is a SELLER fee deducted from seller proceeds, for Individual and Professional Sellers alike. Other buyer fees apply only in specific situations listed in Terms of Service Schedule A (for example an approved alternative pickup, a failed or reversed payment, a chargeback, or items left behind); do not present them as standard fees.',
+      'What buyers pay: the winning bid, plus that auction\'s buyer\'s premium, plus any applicable sales tax. Buyers never pay a separate payment-processing fee. For Professional Sellers that fee is deducted from seller proceeds; for Individual Sellers it is not deducted at all (Zero Seller Fees). Other buyer fees apply only in specific situations listed in Terms of Service Schedule A (for example an approved alternative pickup, a failed or reversed payment, a chargeback, or items left behind); do not present them as standard fees.',
       `Tax help you can give a buyer: the sales tax amount on their own invoice or order (from their account data, when they are signed in or verified), that tax is calculated for the place of sale, how to ask for an exemption (below), and where to get a copy of an invoice or receipt (${SITE}/invoices.html). For a question about the tax on a specific invoice that you cannot answer, the office can review it: offer to have a team member follow up.`,
       'Tax-exempt buyers (Terms of Service section 17 / account page): a buyer can upload a sales tax exemption certificate under Sales Tax Exemption on their account page. Uploading alone does not make purchases exempt: Advantage.Bid reviews it first, and an approved exemption applies to applicable purchases going forward. Sasha cannot remove tax from an invoice.',
     ],
@@ -81,6 +81,7 @@ const TOPICS = {
       'Item condition: never say how condition is usually disclosed or what photos typically show. Point to that lot\'s own description and photos, and the as-is rule above.',
       'Payment disputes (Terms of Service section 19): the Terms ask buyers to contact Advantage.Bid before starting a chargeback or payment dispute, so the team can look into it. If a caller mentions a chargeback, stay calm, take a message for the team about their issue, and give no advice about disputes or how they compare with other options.',
       'Advantage.Bid does not currently offer price matching. No Advantage.Bid source describes buyer insurance, purchase protection plans or extended warranties: if asked, say you don\'t have any information on that and offer to take a message for the team; do not claim they exist and do not invent a replacement.',
+      'Role of Advantage.Bid: a nationwide marketplace and technology provider that facilitates sales between buyers and sellers. Never promise or imply that Advantage.Bid insures items, guarantees delivery, is responsible for the property or pickup site of a seller, pays refunds out of its own pocket, or takes financial responsibility for fulfillment failures of a seller or carrier. Problems are reviewed by the team under the Terms and the listing.',
     ],
   }),
   pickup: () => ({
@@ -116,7 +117,7 @@ const TOPICS = {
       'LISTING REVIEW (owner decision 2026-10-12): Advantage.Bid does not manually review, verify, authenticate, inspect or approve every individual lot. Individual Seller auctions go through Advantage.Bid\'s review before publishing as part of their workflow; Professional Sellers publish and manage their own listings and inventory, subject to platform rules and Advantage.Bid\'s moderation rights. Never imply that a listing is endorsed, authenticated, inspected or guaranteed by Advantage.Bid, and never state a review time.',
       `PROFESSIONAL Sellers only: once their business is verified they can publish their own qualifying auctions and keep editing. They can set per-lot starting bids, reserves and custom bid increments, set their own buyer's premium and keep it, and set their own pickup timing (never before the auction closes).`,
       'STOREFRONTS (owner decision 2026-10-12): online Storefronts with fixed-price inventory are a Professional Seller feature only. Individual Sellers do not have Storefronts and cannot sell fixed-price items; say simply that Storefronts are a Professional Seller feature. Online checkout (Buy Now) for storefront items is not enabled yet (owner 2026-11-06): never say storefront items can be bought online now.',
-      'SHIPPING for sellers (owner direction 2026-11-06): shipping is not enabled for auctions; auction items are collected at pickup. Never tell a seller they can offer shipping on an auction, and never say who packs, ships or arranges shipping. Individual Sellers do not offer shipping unless Advantage.Bid specifically enables or approves it for that seller or listing.',
+      'SHIPPING for sellers (owner direction 2026-11-06): shipping is not enabled for auctions; auction items are collected at pickup. Never tell a seller they can offer shipping on an auction, and never say who packs, ships or arranges shipping. Online auctions by Individual Sellers are local pickup only and never offer shipping. Auction shipping is a restricted privilege that only approved, verified professional auction houses and estate sale companies may be granted, and those sellers handle their own fulfillment.',
     ],
   }),
   seller_benefits: (p) => ({
@@ -131,7 +132,7 @@ const TOPICS = {
       'Payments handled for you: winning buyers are invoiced and their card on file is charged automatically when the auction closes, so the seller never has to chase or collect payments.',
       'Getting paid: after pickup, Advantage.Bid prepares the settlement and pays by direct deposit (a mailed check is also available); payouts are processed weekly on Thursdays.',
       'Pickup is organized: after paying, each buyer receives the pickup information and instructions for their purchase, and the full address is shared only after a buyer has paid.',
-      `INDIVIDUAL Seller facts (state only what was asked, as facts, never as a pitch): no commission and nothing to pay upfront to list, only a ${pct(p.processingBps)} processing fee on what sells; lots start at $1 with no reserves to set; Advantage.Bid reviews the auction before publishing it.`,
+      `INDIVIDUAL Seller facts (state only what was asked, as facts, never as a pitch): ${indSellerFeeText(p)} lots start at $1 with no reserves to set; Advantage.Bid reviews the auction before publishing it.`,
       `PROFESSIONAL Sellers in particular (lead with the seller's own business benefit): once verified they publish their own auctions without waiting for review and keep editing; they control their own starting bids, reserves, bid increments, buyer's premium (which they keep) and pickup timing; they get a public business storefront page with fixed-price items, including moving unsold lots there in one click; and they can add their live auctions to their own website with an embeddable auction widget, so the same auctions appear on their site and on the Advantage.Bid marketplace at the same time. Standard rates are in seller_fees (their own agreement governs). Online checkout (Buy Now) for storefront items is not enabled yet and shipping is not enabled for auctions: never present either as available.`,
       'Do NOT mention: neighborhood "Sales Near You" emails, paid promotion packages, social media posting or ads (not offered to callers as a standard benefit), or any number of bidders, visitors or sales.',
     ],
@@ -139,12 +140,13 @@ const TOPICS = {
   seller_fees: (p) => ({
     source: 'billingTermsService / settlementPolicy / storefrontChannelService.FEE_BPS / owner decision 1 + owner approval 2026-11-06 (standard Professional rates)',
     facts: [
-      `Individual sellers: no platform fee; the standard ${pct(p.processingBps)} payment-processing fee on the hammer price is deducted from the payout. The buyer's premium on individual auctions is ${pct(billing.DEFAULT_BUYER_PREMIUM_BPS)}.`,
+      `Individual sellers hosting their own online auctions: ${indSellerFeeText(p)}. This applies to auctions published under the current terms: an auction published earlier keeps the terms it was published with, so for a specific earlier auction check the settlement or offer to have the team confirm. The buyer's premium on individual auctions is ${pct(billing.DEFAULT_BUYER_PREMIUM_BPS)}.`,
       `Professional Seller auctions (approved public wording, owner 2026-11-07): "Just ${pct(billing.DEFAULT_PRO_PLATFORM_FEE_BPS + Number(p.processingBps))} Total Seller Fees. Our Professional Seller auction fees are just ${pct(billing.DEFAULT_PRO_PLATFORM_FEE_BPS + Number(p.processingBps))} total, consisting of a ${pct(billing.DEFAULT_PRO_PLATFORM_FEE_BPS)} Advantage.Bid platform fee and a ${pct(p.processingBps)} payment processing fee. No monthly subscription fees. No listing fees." Lead with the total and explain the breakdown; both apply to the hammer price. The payment processing fee is Advantage.Bid's standard fee, not the exact amount card processors charge Advantage.Bid (actual processor costs vary). A seller's own negotiated agreement governs and is honored (for a Selected Auction Partner, processing is passed through at actual cost instead). Professional Sellers set and keep their own buyer's premium.`,
       `Professional Storefront fixed-price sales (separate from auction fees; Seller Agreement v4): all-in, card processing included, ${pct(require('../../storefrontChannelService').FEE_BPS.seller_website)} when the sale comes through the seller's own embedded storefront and ${pct(require('../../storefrontChannelService').FEE_BPS.marketplace)} through the Advantage.Bid marketplace; no monthly or listing fees. Online checkout for storefront items is not enabled yet. A seller's own agreement governs.`,
       'Fee wording: never give reasons for how a fee or price is set (for example volume or business size) and never say a fee applies "regardless" or "always": these are the standard fees, and Selected Auction Partners have their own published processing terms.',
       'You may state the standard Professional Seller rates above, always adding that the seller\'s own agreement governs. Never reveal another seller\'s rate. A verified existing Professional Seller can be told their own terms (tool: get_my_seller_terms), using only what it returns.',
       'Auction terms are fixed when the auction is first published; later changes never apply retroactively.',
+      'Zero Seller Fees for individual sellers is our ongoing pricing, not a limited-time promotion, and has no set end date. Professional Seller, Auction Partner and Storefront pricing is not changed by it. Buyers pay a buyer premium and applicable taxes, shown to them before they bid and at checkout.',
       'Sales tax and sellers: sales tax is never part of seller proceeds. Whether a seller needs a sales tax license, permit or registration, or must collect, file or remit tax, is a tax question: never answer it yes or no and never say Advantage.Bid handles it for them. Say you\'re not a tax advisor and suggest a tax professional.',
     ],
   }),
@@ -200,6 +202,16 @@ const TOPICS = {
       ],
     };
   },
+  company: () => ({
+    source: 'owner decision 2026-12-09 (company identity)',
+    facts: [
+      'Advantage.Bid is a nationwide online auction and estate sale marketplace serving individuals, families and professional sellers throughout the United States. Always write the name exactly as Advantage.Bid.',
+      'Our mission: "When life changes, Advantage helps." Our slogan: "GET THE ADVANTAGE".',
+      'Advantage.Bid is not limited to Houston, Jersey City or any other regional market. Individuals can host their own online auctions anywhere in the United States, with local pickup. Do not claim established buyer density, completed auctions or a physical office in any particular city, and do not describe shipping beyond what the listing offers.',
+      'History (three separate milestones, never mixed up): our auction industry experience dates back to 2006 (say: with auction industry experience dating back to 2006). Advantage Auction Company was established in Houston, Texas, in 2011 and later rebranded to Advantage.Bid. Today the business is ADVANTAGE.BID LLC, a New Jersey limited liability company formed in 2026; neither 2011 nor 2026 is when our experience began. Never name any previous or current employer, other auction house or affiliated business when describing our experience. Never give tax identification numbers, registration numbers, addresses of record or the owner personal details. If asked about the former name or Houston, say so plainly and that Advantage.Bid is now a nationwide marketplace. Do not present the former company results as current Advantage.Bid marketplace statistics, and do not give average or median sold prices or any other figures.',
+      'Zero Seller Fees is our ongoing pricing for individual sellers hosting their own online auctions. It is not a temporary promotion and has no set end date. If asked, explain that auctions already published keep the terms they were published with, and that any future change would apply only to auctions published afterward, with notice.',
+    ],
+  }),
   programs: () => ({
     source: 'auction-partner.html / promote-estate-sale.html + estateSalePromotionService / appraiser-membership.html + www.advantage.bid directory',
     facts: [
@@ -208,7 +220,7 @@ const TOPICS = {
       'Discounts (verified 2026-10-12): Advantage.Bid does not currently offer discounts, promo codes or fee waivers; say "currently" and never suggest one exists. The invitation-only Advantage.Bid Auction Partner Program has its own published terms (see above). Individual Sellers pay no listing fee at all.',
       'Services not currently offered (verified 2026-10-12): Advantage.Bid does not currently offer in-home or on-site photography, item pickup or storage for sellers, or price matching. Say "currently"; sellers photograph and list their own items.',
       'Directory: the Advantage.Bid website (www.advantage.bid) has a directory of businesses and professionals where people can find estate sale companies, auction companies and appraisers. Sellers do not list items in the directory. Appraisers can join with an Appraiser Membership ($19.99 per year), which lists their practice in the appraiser directory. Advantage.Bid itself does not provide appraisals.',
-      'Do not state anything about Advantage.Bid\'s history, founding date, years in business, size, staff or statistics (bidders, visitors, sales). If asked, say you don\'t have that information to share and offer to take a message for the team.',
+      'Company history and size: see the company topic. Beyond the facts given there, do not state a founding date, staff, size or statistics (bidders, visitors, sales, average prices, sell-through). If asked for those, say you do not have that information to share and offer to connect them with the team.',
     ],
   }),
 };
@@ -225,7 +237,14 @@ const TOPIC_NAMES = Object.keys(TOPICS);
  * publication from pricingConfig.currentProcessingBps(), so Sasha reads it from there (getCurrentFacts). The individual
  * buyer's premium and the storefront fee are enforced from code constants, which the facts already read.
  */
-const CODE_PRICING = { processingBps: billing.DEFAULT_PROCESSING_FEE_BPS };
+const CODE_PRICING = { processingBps: billing.DEFAULT_PROCESSING_FEE_BPS, individualProcessingBps: 0 };
+
+// Individual sellers (Zero Seller Fees, owner decision 2026-12-09). Reads the admin-editable individual rate; 0 = nothing deducted.
+function indSellerFeeText(p) {
+  const bps = Number(p && p.individualProcessingBps) || 0;
+  if (bps > 0) return `no platform fee or commission; a ${pct(bps)} payment-processing fee on the hammer price is deducted from the payout`;
+  return "ZERO SELLER FEES: no listing fees, no selling fees, no credit card processing fees deducted from the payout, so they keep 100% of the sold price on lots that sell (the winning bid; say \"sold price\" rather than \"hammer price\" to individual sellers). Advantage.Bid covers the card-processing cost; buyers pay the buyer's premium and any sales tax";
+}
 
 function getFacts(topic, pricing = CODE_PRICING) {
   const names = topic === 'all' || !TOPICS[topic] ? TOPIC_NAMES : [topic];
@@ -238,13 +257,15 @@ function getFacts(topic, pricing = CODE_PRICING) {
 async function getCurrentFacts(topic) {
   let processingBps = CODE_PRICING.processingBps;
   try { processingBps = await require('../../pricingConfigService').currentProcessingBps(); } catch (_e) { /* code default */ }
+  let individualProcessingBps = CODE_PRICING.individualProcessingBps;
+  try { individualProcessingBps = await require('../../pricingConfigService').currentIndividualProcessingBps(); } catch (_e) { /* code default */ }
   // Live switches that change what is true for customers (read the same config the enforcing code reads).
   let phoneRequiredToBid = false; let endingSoonReminder;
   try { phoneRequiredToBid = !!(await require('../../accountPhoneService').config()).required; } catch (_e) { /* not required */ }
   try { endingSoonReminder = await require('../../marketingConfigService').getBool('marketing.watcher_ending_soon.enabled', false); } catch (_e) { endingSoonReminder = false; }
   let auctionTextAlerts = false;
   try { auctionTextAlerts = !!(await require('../../smsConsentService').settings()).enabled; } catch (_e) { /* off */ }
-  return getFacts(topic, { processingBps, phoneRequiredToBid, endingSoonReminder, auctionTextAlerts });
+  return getFacts(topic, { processingBps, individualProcessingBps, phoneRequiredToBid, endingSoonReminder, auctionTextAlerts });
 }
 
 module.exports = { getFacts, getCurrentFacts, TOPIC_NAMES };

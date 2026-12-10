@@ -11,11 +11,11 @@ const VERSION = 'tier3-v1';
 const UNFILLED = '[[UNFILLED_PLACEHOLDER]]'; // sentinel that never appears in copy; presence after fill = missing var
 
 const TEMPLATES = Object.freeze({
-  // Individual auction: 0% Advantage.Bid fee + 3% processing; 18% buyer premium (buyer-paid).
+  // Individual auction (Zero Seller Fees, owner 2026-12-09): no seller fees and nothing deducted for card processing; 18% buyer premium (buyer-paid).
   individual_auction_fees:
-    'Advantage.Bid charges individual sellers no platform or seller fee (0%). A {{processing_pct}} payment-processing fee applies to cover card processing. The standard buyer’s premium is {{buyer_premium_pct}}, paid by the buyer.',
+    'Zero seller fees for individual sellers hosting their own online auctions: no listing fees, no platform or seller fee (0%) and no payment processing fee deducted from your proceeds. Keep 100% of your hammer price. The standard buyer’s premium is {{buyer_premium_pct}}, paid by the buyer.',
   individual_seller_marketing:
-    'No seller fees charged from Advantage.Bid. (A {{processing_pct}} payment-processing fee still applies.)',
+    'Zero seller fees. No listing fees, no selling fees, no payment processing fees deducted from your proceeds. Keep 100% of your hammer price. (Individual sellers hosting their own online auctions.)',
   // Professional auction: platform + processing shown SEPARATELY (never "7% commission").
   professional_auction_fees:
     'Advantage.Bid platform/software fee: {{platform_pct}} of the hammer price. Payment processing: {{processing_pct}} of the hammer price. These are shown separately and are not a single combined commission.',

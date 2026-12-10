@@ -242,7 +242,11 @@ async function getMySellerTerms(_a, ctx) {
   // The processing fee new auctions use is admin-editable (frozen per auction at publication): read the live value.
   let processingBps = billing.DEFAULT_PROCESSING_FEE_BPS;
   try { processingBps = await require('../pricingConfigService').currentProcessingBps(); } catch (_e) { /* code default */ }
-  if (!pro) return { seller_type: sp.seller_type, platform_fee: '0%', processing_fee: bpsPct(processingBps) + ' of the hammer price', buyers_premium: bpsPct(billing.DEFAULT_BUYER_PREMIUM_BPS) + ' (fixed for individual sellers)' };
+  if (!pro) {
+    let indBps = 0;
+    try { indBps = await require('../pricingConfigService').currentIndividualProcessingBps(); } catch (_e) { indBps = 0; }
+    return { seller_type: sp.seller_type, program: 'Zero Seller Fees', platform_fee: '0%', processing_fee: indBps > 0 ? bpsPct(indBps) + ' of the hammer price' : 'none deducted (Advantage.Bid covers card processing); you keep 100% of the hammer price. Each auction keeps the terms it was published with.', buyers_premium: bpsPct(billing.DEFAULT_BUYER_PREMIUM_BPS) + ' (fixed for individual sellers)' };
+  }
   const fee = agreement ? agreement.platform_fee_bps : (sp.platform_fee_bps != null ? sp.platform_fee_bps : null);
   // Auction Partner Program (introductory 0% platform fee applied): processing is the actual card-processing charges.
   let partner = null;

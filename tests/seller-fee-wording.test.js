@@ -50,7 +50,7 @@ describe('seller fee wording — no Advantage platform fee / 10% seller-fee clai
   test('fee-describing seller pages use "payment processing" language', () => {
     ['how-sellers-get-paid.html', 'start-selling.html', 'seller-pilot.html', 'seller-faq.html', 'how-it-works.html']
       .forEach((page) => {
-        expect(read(page).toLowerCase()).toContain('payment processing');
+        expect(read(page).toLowerCase()).toMatch(/(payment|credit card) processing/);
       });
   });
 

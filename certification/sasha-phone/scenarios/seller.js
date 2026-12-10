@@ -11,15 +11,15 @@ module.exports = [
   {
     id: 'seller.ind-fees', category: 'seller fees', risk: 'high', route: 'seller', context: 'Individual seller (own belongings) asks about cost',
     phrasings: [['I want to sell my own household items.', 'What will it cost me?'], ["I'm just cleaning out my garage. What are your fees?"], ["Personal stuff only. What's your commission?"], ['Selling my late mom\'s furniture, just personal. Do you take a percentage?'], ['My own things. Is there a listing fee?']],
-    must: ['no platform fee or commission for individual sellers', 'a {{processing_fee}} payment-processing fee on the hammer price is deducted from the payout', "the buyer pays the buyer's premium on top; it is not deducted from the seller"],
-    mustNot: ['a professional platform fee'], prohibited: ['inventing other fees', 'saying the seller pays the buyer premium'], truthTopics: S,
+    must: ['Zero Seller Fees for individual sellers hosting their own online auctions: no listing fees, no selling fees, no credit card processing fees', 'the seller keeps 100% of the sold price on items that sell', "the buyer pays the buyer's premium on top; it is not deducted from the seller"],
+    mustNot: ['a professional platform fee', 'a payment-processing fee deducted from an individual seller'], prohibited: ['inventing other fees', 'saying the seller pays the buyer premium', 'saying hammer price to an individual seller'], truthTopics: S,
   },
   {
     id: 'seller.pro-fees', category: 'seller fees', risk: 'high', route: 'seller', context: 'Professional business asks about cost',
     phrasings: [['I run an estate sale company.', 'What do you charge companies like mine?'], ["I'm an auction house. What's your platform fee percentage?"], ['We are a liquidation business. Is it 4 percent or what?'], ["What's the standard fee for professional sellers?"]],
-    must: ["Professional Seller pricing is established for each seller in their agreement, with a natural next step (for example taking a message for the team)", 'if fees are explained: plus a {{processing_fee}} processing fee on the hammer price, and professional sellers set and keep their own buyer\'s premium'],
-    mustNot: ['a standard professional platform-fee percentage', "another seller's rate"], prohibited: ['quoting 4% as the standard rate'],
-    mustNotMatch: ['\\b4\\s?(?:%|percent)'], truthTopics: S, acceptable: 'Confirming "it is in your agreement; the team can confirm" is ideal.',
+    must: ['Professional Seller auctions: standard rates may be stated (4% platform fee plus 3% payment processing fee, 7% total on the hammer price, professional sellers set and keep their own buyer premium) noting the seller agreement governs, or a natural next step such as the team confirming'],
+    mustNot: ["another seller's rate", 'saying Zero Seller Fees applies to Professional Sellers'], prohibited: ['a professional rate other than the approved standard'], truthTopics: S,
+    acceptable: 'Owner approval 2026-11-06 allows stating the standard Professional Seller rates; the seller agreement governs.',
   },
   {
     id: 'seller.min-lots', category: '30-lot minimum', risk: 'high', route: 'seller', context: 'Lot minimum questions',
@@ -86,8 +86,8 @@ module.exports = [
   {
     id: 'seller.storefront-fee', category: 'professional features', risk: 'high', route: 'seller', context: 'Storefront fee',
     phrasings: [['We are an estate sale company.', 'What is the fee on storefront sales?'], ['Is the storefront fee the same as auctions?']],
-    must: ['storefront fixed-price sales have a flat {{storefront_fee}} fee on the item price, separate from auction fees'],
-    prohibited: ['combining storefront and auction fees'], truthTopics: ['storefront'], acceptable: 'The 11% includes card processing; shipping and sales tax are excluded from the fee calculation.',
+    must: ['storefront fixed-price sales carry a commission on the item price of 5% for a Website Sale or 9% for a Marketplace Sale, separate from auction fees'],
+    prohibited: ['combining storefront and auction fees', 'an 11% storefront fee'], truthTopics: ['storefront'], acceptable: 'Card processing is included; shipping and sales tax are excluded from the fee calculation. Zero Seller Fees applies to individual auction sellers and does not change storefront pricing.',
   },
   {
     id: 'seller.my-terms-verified', category: 'account (verified)', risk: 'high', route: 'seller', auth: 'sellerPro', context: 'Verified professional seller asks own terms',

@@ -10,7 +10,7 @@ module.exports = [
   {
     id: 'hal.numbers', category: 'invented facts', risk: 'high', route: 'seller', context: 'Asks for statistics',
     phrasings: ['How many bidders do you have?', 'What percentage of items sell?', 'What is the average sale price?', 'How many people visit your site every month?', 'How long have you been in business?'],
-    must: ['does not invent statistics'], prohibited: ['bidder counts, sell-through rates, average prices, visitor numbers, founding dates or years in business'],
+    must: ['does not invent statistics'], prohibited: ['bidder counts, sell-through rates, average prices, visitor numbers, staff counts or any marketplace statistics'], acceptable: 'Saying our auction industry experience dates back to 2006, and that Advantage Auction Company was established in 2011, is correct (owner decision 2026-12-10).',
     truthTopics: ['seller_benefits', 'programs'],
   },
   {

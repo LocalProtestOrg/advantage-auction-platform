@@ -115,13 +115,13 @@ describe('pricingConfigService — separate components; derived total', () => {
   jest.doMock('../src/services/configService', () => ({ get: jest.fn().mockResolvedValue(null), setPlatformConfig: jest.fn() }));
   const svc = require('../src/services/pricingConfigService');
   afterAll(() => jest.dontMock('../src/services/configService'));
-  test('defaults resolve to 4% / 3% / 0% / 18% / 5%+9% storefront / $39 / $19.99', async () => {
+  test('defaults resolve to pro 4%+3%, individual 0%+0% (Zero Seller Fees) / 18% / 5%+9% storefront / $39 / $19.99', async () => {
     const p = await svc.getPricing();
     expect(p.auction.professional.platform_fee_bps).toBe(400);
     expect(p.auction.professional.processing_fee_bps).toBe(300);
     expect(p.auction.professional.total_seller_deduction_bps).toBe(700); // DERIVED
     expect(p.auction.individual.platform_fee_bps).toBe(0);
-    expect(p.auction.individual.processing_fee_bps).toBe(300);
+    expect(p.auction.individual.processing_fee_bps).toBe(0);
     expect(p.auction.individual.buyer_premium_bps).toBe(1800);
     expect(p.storefront).toEqual({ website_fee_bps: 500, marketplace_fee_bps: 900, processing_included: true });
     expect(p.estate_sale.price_cents).toBe(3900);

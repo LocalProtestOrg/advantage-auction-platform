@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" /><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin /><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Quicksand:wght@400;500;600;700&display=swap" />
   <link rel="stylesheet" href="/css/typography.css" data-type-scale-css />
   <title>After the Estate Sale: What to Do with Everything Left Behind - Advantage.Bid</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -81,6 +81,11 @@
 
     .article-sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
     @media (max-width: 840px) { .article-sidebar { display: none; } }
+    .zsf-mobile { display: none; margin: 0 0 1.5rem; padding: 1rem 1.1rem; border: 1px solid #c9a227; border-radius: 10px; background: rgba(201,162,39,0.12); color: #fff; }
+    .zsf-mobile-title { font-family: 'Cormorant Garamond', Georgia, serif; font-size: var(--fs-h3); font-weight: 700; letter-spacing: .04em; color: #c9a227; margin: 0 0 .4rem; }
+    .zsf-mobile ul { list-style: none; margin: 0 0 .5rem; padding: 0; font-size: var(--fs-body); line-height: 1.6; }
+    .zsf-mobile-note { font-size: var(--fs-secondary); color: #cbd5e1; margin: 0; }
+    @media (max-width: 840px) { .zsf-mobile { display: block; } }
     .sidebar-card { background: var(--gray-lt); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; }
     .sidebar-card-title { font-size: var(--fs-body); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gray); margin-bottom: 0.85rem; }
     .sidebar-card h3 { font-size: var(--fs-h4); font-weight: 700; margin-bottom: 0.4rem; }
@@ -105,6 +110,16 @@
     <p class="article-hero-sub">
       The estate sale is over. Buyers came and went. But a third of the house - maybe more - didn't move. Now what?
     </p>
+    <div class="zsf-mobile">
+      <p class="zsf-mobile-title">ZERO SELLER FEES</p>
+      <ul>
+        <li>No Listing Fees</li>
+        <li>No Selling Fees</li>
+        <li>No Credit Card Processing Fees</li>
+        <li>Keep 100% of Sold Price</li>
+      </ul>
+      <p class="zsf-mobile-note">For individual sellers hosting their own online auctions.</p>
+    </div>
     <div class="article-meta">A practical guide for executors, estate companies, and families</div>
   </div>
 </div>
@@ -288,7 +303,7 @@
     <div class="sidebar-card">
       <div class="sidebar-card-title">Quick facts</div>
       <ul class="sidebar-links" style="list-style:none;">
-        <li style="font-size:var(--fs-body);color:var(--gray);margin-bottom:0.4rem;">✓ No listing fees - pay only if items sell</li>
+        <li style="font-size:var(--fs-body);color:var(--gray);margin-bottom:0.4rem;">✓ Zero seller fees for individual sellers: no listing fees, no selling fees, keep 100% of your sold price</li>
         <li style="font-size:var(--fs-body);color:var(--gray);margin-bottom:0.4rem;">✓ Buyers pay before pickup</li>
         <li style="font-size:var(--fs-body);color:var(--gray);margin-bottom:0.4rem;">✓ Full transaction records included</li>
         <li style="font-size:var(--fs-body);color:var(--gray);margin-bottom:0.4rem;">✓ You set the pickup window</li>
