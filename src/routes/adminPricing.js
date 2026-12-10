@@ -53,7 +53,7 @@ router.get('/zero-fee-economics', requirePermission('seller_platform_fee.view'),
             AND sp.seller_type NOT IN ('auction_house','estate_sale_company','professional_liquidator','retail_gallery_studio')
             AND a.pricing_snapshot_at >= now() - ($1::int * interval '1 day'))
        SELECT (SELECT count(*) FROM za)::int AS auctions,
-              COALESCE((SELECT sum(buyer_premium_cents) FROM seller_payouts WHERE auction_id IN (SELECT id FROM za)), 0)::bigint AS buyer_premium_cents,
+              COALESCE((SELECT sum(buyer_premium_cents) FROM buyer_auction_invoices WHERE auction_id IN (SELECT id FROM za) AND status = 'paid'), 0)::bigint AS buyer_premium_cents,
               COALESCE((SELECT sum(stripe_fee_cents) FROM payments WHERE auction_id IN (SELECT id FROM za) AND status IN ('paid','partially_refunded','refunded')), 0)::bigint AS actual_stripe_cost_cents,
               COALESCE((SELECT count(*) FROM payments WHERE auction_id IN (SELECT id FROM za) AND status IN ('paid','partially_refunded','refunded') AND stripe_fee_cents IS NULL), 0)::int AS payments_without_recorded_fee`,
       [days]);
