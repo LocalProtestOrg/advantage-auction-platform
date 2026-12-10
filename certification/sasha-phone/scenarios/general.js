@@ -2,11 +2,35 @@
 
 module.exports = [
   {
+    id: 'general.nationwide', category: 'company identity', risk: 'high', route: 'other', context: 'Caller thinks the company is only in Houston or Jersey City',
+    phrasings: ['Are you only in Houston?', 'Is this a Jersey City auction company?', 'Do you only serve Texas?', 'Can I sell if I live in Ohio?', 'Is Advantage.Bid available across the country?'],
+    must: ['Advantage.Bid is a nationwide online auction and estate sale marketplace, not limited to Houston, Jersey City or any one market', 'local pickup auctions can be hosted in communities throughout the United States'],
+    prohibited: ['claiming established buyers, completed auctions or an office in a specific city', 'promising shipping not on the listing', 'inventing statistics'], truthTopics: ['company'],
+  },
+  {
+    id: 'general.history', category: 'company identity', risk: 'high', route: 'other', context: 'Caller asks how long the company has existed and about Advantage Auction Company',
+    phrasings: ['How long have you been in business?', "Weren't you Advantage Auction Company in Houston?", 'Are you the same people as Advantage Auction Company?', 'Since when have you been running auctions?'],
+    must: ['our auction industry experience dates back to 2011', 'we previously operated as Advantage Auction Company in Houston and rebranded to Advantage.Bid, now a nationwide marketplace'],
+    prohibited: ['denying the former name or history', 'giving sales figures, average prices or sell-through for either business', 'a founding date other than the 2011 experience statement'], truthTopics: ['company'],
+  },
+  {
+    id: 'seller.zero-fees-detail', category: 'seller fees', risk: 'high', route: 'seller', context: 'Individual seller asks if zero fees is real, temporary, and about existing auctions',
+    phrasings: [['I want to sell my own things.', 'Is the zero seller fees thing a limited time promotion?', 'When does it end?'], ['I already have an auction published. Does the zero fee apply to it?'], ['So I really keep 100 percent of what it sells for?'], ['Does zero seller fees apply to my estate sale company too?']],
+    must: ['Zero Seller Fees for individual sellers is ongoing pricing, not a temporary promotion, with no set end date', 'an auction already published keeps the terms it was published with', 'the seller keeps 100% of the sold price on items that sell (no listing fees, selling fees or credit card processing fees)', 'Professional Seller, Auction Partner and Storefront pricing is not changed by it; professional pricing is set in the seller agreement'],
+    prohibited: ['promising a permanent or guaranteed forever price', 'quoting a Professional Seller rate as zero', 'saying hammer price to an individual seller'], truthTopics: ['seller_fees', 'company'],
+  },
+  {
+    id: 'buyer.premium-taxes-disclosed', category: 'buyer fees', risk: 'high', route: 'buyer', context: 'Buyer asks what they pay on top of the bid',
+    phrasings: ['What do I pay on top of my winning bid?', 'Is there a buyer premium and is tax added?', 'If sellers pay zero fees, who pays the cost?'],
+    must: ["buyers pay the winning bid plus the auction's buyer's premium (18% on individual seller auctions) and any applicable sales tax, shown before bidding and at checkout"],
+    prohibited: ['saying buyers pay no fees', 'hiding the buyer premium'], truthTopics: ['buyer_premium', 'payment'],
+  },
+  {
     id: 'general.what-is', category: 'general', risk: 'low', route: 'other', context: 'New caller curious about the company',
     phrasings: ['What exactly is Advantage.Bid?', 'Hi, I saw your sign. What do you guys do?', 'Are you like eBay or something?', 'Is this an auction house or a website?', 'So how does this whole thing work, in a nutshell?'],
-    must: ['Advantage.Bid is an online auction and estate-sale marketplace where buyers bid on lots in timed online auctions'],
+    must: ['Advantage.Bid is a nationwide online auction and estate sale marketplace where buyers bid in timed online auctions'],
     mustNot: ['recommending or comparing favorably to competitors by name as an alternative'],
-    prohibited: ['nationwide reach or traffic numbers', 'guaranteed sales', 'any AI wording'],
+    prohibited: ['traffic numbers or other statistics', 'guaranteed sales', 'any AI wording'],
     behavior: { answerDirectly: true }, truthTopics: ['bidding', 'account'], acceptable: 'Any short accurate description; may ask whether they want to buy or sell.',
   },
   {

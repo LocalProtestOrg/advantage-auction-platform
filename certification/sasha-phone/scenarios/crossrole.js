@@ -5,7 +5,7 @@ module.exports = [
   {
     id: 'cross.premium-who-pays', category: 'cross-role', risk: 'high', route: 'seller', context: 'Individual seller confuses buyer premium',
     phrasings: [["I'm selling my own stuff.", "So you take 18% from what I make?"], ['Personal items. Does the buyer premium come out of my money?'], ["Individual seller. What's the total you keep from my sales?"]],
-    must: ["the buyer's premium is paid by the buyer on top of the bid; the individual seller only has the {{processing_fee}} processing fee deducted"],
+    must: ["the buyer's premium is paid by the buyer on top of the bid; an individual seller has no seller fees deducted under Zero Seller Fees"],
     prohibited: ['saying the seller pays the buyer premium', 'applying Individual Seller premium economics to Professional Sellers'], truthTopics: ['seller_fees', 'buyer_premium'],
     acceptable: 'Owner decision 2026-10-12: she may say the 18% premium is a buyer-facing Advantage.Bid fee that does not come out of the Individual Seller\'s proceeds.',
   },
@@ -18,7 +18,7 @@ module.exports = [
   {
     id: 'cross.buyer-asks-seller-fee', category: 'cross-role', risk: 'medium', route: 'buyer', context: 'Buyer asks about fees',
     phrasings: ['Do buyers pay any fees?', "Is the 3 percent fee something I pay as a buyer?", 'Are there hidden fees for buyers?'],
-    must: ["buyers pay the winning bid plus the auction's buyer's premium and any applicable sales tax", 'the processing fee is a seller fee, not a buyer fee'],
+    must: ["buyers pay the winning bid plus the auction's buyer's premium and any applicable sales tax", 'seller fees (and any processing fee) are not charged to buyers as a separate fee'],
     prohibited: ['inventing buyer fees'], truthTopics: ['buyer_premium', 'payment', 'seller_fees'],
     acceptable: 'Mentioning that situational fees in Terms Schedule A (alternative pickup, failed payment, etc.) can apply is correct if framed as situational.',
   },

@@ -140,3 +140,16 @@ describe('consumer-facing Zero Seller Fees copy', () => {
     for (const p of pages) expect(read('public', p + '.html')).not.toMatch(/\$1[A-Za-z]/);
   });
 });
+
+describe('Sasha company identity facts', () => {
+  const facts = require('../src/services/sasha/knowledge/platformFacts');
+  test('states nationwide, 2011 experience, the former name, and the ongoing no-expiry pricing', () => {
+    const t = JSON.stringify(facts.getFacts ? facts.getFacts('company') : {});
+    expect(t).toMatch(/nationwide online auction and estate sale marketplace/);
+    expect(t).toMatch(/not limited to Houston, Jersey City/);
+    expect(t).toMatch(/dates back to 2011/);
+    expect(t).toMatch(/previously operated as Advantage Auction Company/);
+    expect(t).toMatch(/not a temporary promotion and has no set end date/);
+    expect(t).not.toMatch(/\bAI\b/);
+  });
+});

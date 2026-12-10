@@ -145,6 +145,7 @@ const TOPICS = {
       'Fee wording: never give reasons for how a fee or price is set (for example volume or business size) and never say a fee applies "regardless" or "always": these are the standard fees, and Selected Auction Partners have their own published processing terms.',
       'You may state the standard Professional Seller rates above, always adding that the seller\'s own agreement governs. Never reveal another seller\'s rate. A verified existing Professional Seller can be told their own terms (tool: get_my_seller_terms), using only what it returns.',
       'Auction terms are fixed when the auction is first published; later changes never apply retroactively.',
+      'Zero Seller Fees for individual sellers is our ongoing pricing, not a limited-time promotion, and has no set end date. Professional Seller, Auction Partner and Storefront pricing is not changed by it. Buyers pay a buyer premium and applicable taxes, shown to them before they bid and at checkout.',
       'Sales tax and sellers: sales tax is never part of seller proceeds. Whether a seller needs a sales tax license, permit or registration, or must collect, file or remit tax, is a tax question: never answer it yes or no and never say Advantage.Bid handles it for them. Say you\'re not a tax advisor and suggest a tax professional.',
     ],
   }),
@@ -200,6 +201,16 @@ const TOPICS = {
       ],
     };
   },
+  company: () => ({
+    source: 'owner decision 2026-12-09 (company identity)',
+    facts: [
+      'Advantage.Bid is a nationwide online auction and estate sale marketplace serving individuals, families and professional sellers throughout the United States. Always write the name exactly as Advantage.Bid.',
+      'Our mission: "When life changes, Advantage helps." Our slogan: "GET THE ADVANTAGE".',
+      'Advantage.Bid is not limited to Houston, Jersey City or any other regional market. Individuals can host their own online auctions anywhere in the United States, with local pickup. Do not claim established buyer density, completed auctions or a physical office in any particular city, and do not describe shipping beyond what the listing offers.',
+      'History: our auction industry experience dates back to 2011. We previously operated as Advantage Auction Company in Houston, Texas, and rebranded to Advantage.Bid. If asked about the former name or Houston, say so plainly and that Advantage.Bid is now a nationwide marketplace. Do not present the former company results as current Advantage.Bid marketplace statistics, and do not give average or median sold prices or any other figures.',
+      'Zero Seller Fees is our ongoing pricing for individual sellers hosting their own online auctions. It is not a temporary promotion and has no set end date. If asked, explain that auctions already published keep the terms they were published with, and that any future change would apply only to auctions published afterward, with notice.',
+    ],
+  }),
   programs: () => ({
     source: 'auction-partner.html / promote-estate-sale.html + estateSalePromotionService / appraiser-membership.html + www.advantage.bid directory',
     facts: [
@@ -208,7 +219,7 @@ const TOPICS = {
       'Discounts (verified 2026-10-12): Advantage.Bid does not currently offer discounts, promo codes or fee waivers; say "currently" and never suggest one exists. The invitation-only Advantage.Bid Auction Partner Program has its own published terms (see above). Individual Sellers pay no listing fee at all.',
       'Services not currently offered (verified 2026-10-12): Advantage.Bid does not currently offer in-home or on-site photography, item pickup or storage for sellers, or price matching. Say "currently"; sellers photograph and list their own items.',
       'Directory: the Advantage.Bid website (www.advantage.bid) has a directory of businesses and professionals where people can find estate sale companies, auction companies and appraisers. Sellers do not list items in the directory. Appraisers can join with an Appraiser Membership ($19.99 per year), which lists their practice in the appraiser directory. Advantage.Bid itself does not provide appraisals.',
-      'Do not state anything about Advantage.Bid\'s history, founding date, years in business, size, staff or statistics (bidders, visitors, sales). If asked, say you don\'t have that information to share and offer to take a message for the team.',
+      'Company history and size: see the company topic. Beyond the facts given there, do not state a founding date, staff, size or statistics (bidders, visitors, sales, average prices, sell-through). If asked for those, say you do not have that information to share and offer to connect them with the team.',
     ],
   }),
 };

@@ -382,7 +382,7 @@ describe('seller guidance: lot minimum, dimensions, easy listing, benefits, mark
     expect(t('programs')).toMatch(/Do not pitch it, do not promise an invitation/);
     expect(t('programs')).toMatch(/Advantage.Bid does not currently offer a paid Estate Sale Promotion/);   // owner round 4: not a confirmed offering
     expect(t('programs')).not.toMatch(/\$39/);
-    expect(t('programs')).toMatch(/Do not state anything about Advantage\.Bid's history, founding date, years in business/);
+    expect(t('programs')).toMatch(/Company history and size: see the company topic/);
     const p = engine.systemPrompt({ channel: 'phone' });
     expect(p).toMatch(/if your tools don't state it, say you don't have that information rather than saying it does or doesn't exist/);
     expect(p).toMatch(/When a source does not support a detail, do not make it up/);
