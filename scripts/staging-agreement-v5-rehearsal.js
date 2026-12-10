@@ -90,7 +90,10 @@ const sigHash = async () => (await q(`SELECT md5(coalesce(string_agg(id::text||'
   } catch (e) { await c.query('ROLLBACK'); throw e; } finally { c.release(); }
   const v5 = (await q(`SELECT version_int, storefront_fee_schedule, md5(body_markdown) h FROM agreement_template_versions WHERE id = $1`, [v5Id]))[0];
   check('v5 published as the new current version; storefront terms marked', v5.version_int === next && !!v5.storefront_fee_schedule, v5);
-  check('v5 text names ADVANTAGE.BID LLC and Zero Seller Fees; no "Advantage Auction Company" or "AAC" party', /ADVANTAGE\.BID LLC\*\*, a New Jersey limited liability company/.test(body) && /6\.1 \*\*Zero Seller Fees\.\*\*/.test(body) && !/Advantage Auction Company|"AAC"/.test(body));
+  check('v5 names ADVANTAGE.BID LLC as the party, has Zero Seller Fees and New Jersey law; the former name appears only in the 18.3 transition clause',
+    /ADVANTAGE\.BID LLC\*\*, a New Jersey limited liability company/.test(body) && /6\.1 \*\*Zero Seller Fees\.\*\*/.test(body)
+    && /laws of the State of New Jersey/.test(body) && !/"AAC"/.test(body)
+    && body.split('\n').filter((l) => /Advantage Auction Company/.test(l)).every((l) => l.startsWith('18.3 ')));
   check('previous versions, issued agreements and signatures unchanged by publication',
     (await agreementsHash()).h === before.agreements.h && (await sigHash()).h === before.sigs.h);
 

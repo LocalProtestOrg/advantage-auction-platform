@@ -2,7 +2,7 @@
 
 **Status: draft. Nothing here is published, seeded into the production agreement templates, or active.** Owner review is not legal counsel review: this draft was prepared by an engineering assistant, has had no counsel review, and must be approved by counsel before publication. Publication is a separate, explicit step (`scripts/prod-publish-seller-agreement-version.js`, after the v5 body replaces the Agreement body section of `docs/seller-agreement-v1-content.md`).
 
-**Complete proposed v5 text:** `docs/legal/seller-agreement-v5-proposed.md` (the exact body that would be published). Sources: `docs/seller-agreement-v1-content.md` (published version 4), `docs/legal/terms-of-service-v4.md`, `docs/legal/auction-partner-program-addendum.md`.
+**Complete final proposed documents (2026-12-10):** Seller Agreement v5 `docs/legal/seller-agreement-v5-proposed.md` (the exact body that would be published) and Terms of Service v5 `docs/legal/terms-of-service-v5-proposed.md`. Owner business decisions of 2026-12-10 are incorporated: New Jersey law, Hudson County venue, 30 days' notice, processing and standard dispute fees absorbed on individual auctions (subject to 6.6), refunded or reversed sold-price amounts deducted or recovered, v5 acceptance before the next new listing. Governing law, venue and transition language remain subject to counsel review. Sources: `docs/seller-agreement-v1-content.md` (published version 4), `docs/legal/terms-of-service-v4.md`, `docs/legal/auction-partner-program-addendum.md`.
 
 ## 1. Business decisions this draft implements (confirmed by the owner, 2026-12-09 and 2026-12-10)
 Zero Seller Fees is the ongoing pricing for eligible individual sellers hosting their own online auctions: no listing fees, no selling fees, no credit card processing fees, keep 100% of the sold price. No predetermined end date, not an introductory or temporary promotion, no automatic fee increase. Advantage.Bid absorbs standard card processing cost. Individual buyer premium stays 18%. Published auctions keep their frozen terms. Future changes apply prospectively with notice and are an explicit Super Admin decision. Professional Seller, Auction Partner and Storefront pricing is unchanged. The seller-caused refund cost-recovery clause stays disabled and is excluded from v5.
@@ -18,8 +18,9 @@ Zero Seller Fees is the ongoing pricing for eligible individual sellers hosting 
 2. **Who is the counterparty on existing v4 agreements?** Existing signed agreements name "Advantage Auction Company, LLC d/b/a Advantage.Bid". Counsel to confirm whether the business and those agreements were transferred to ADVANTAGE.BID LLC (an assignment), or whether the earlier entity remains the counterparty until each seller accepts v5. Section 18.2 of v4 says a new version applies when the seller executes it, so **v5 acceptance by each continuing seller is the clean transition**: the system already asks each seller to accept the current version before their next new listing or storefront publication, without email (owner decision 2026-11-07). An administrator can still publish on a seller's behalf (audited override).
 3. **Auctions already published** stay governed by the version in effect for them (v4 18.2: "the signed version in effect for a given auction governs that auction"). Their frozen pricing does not change (verified on staging, section 9).
 4. **Auction Partner addendum** (`docs/legal/auction-partner-program-addendum.md`, line 20) uses the old entity line. Proposed: `**ADVANTAGE.BID LLC**, a New Jersey limited liability company ("Advantage.Bid," "we," "us," or "our")`. No fee text changes. The addendum template is currently inactive in production; publish the corrected line when the addendum is next published.
-5. **Governing law (counsel decision, not changed in this draft):** Seller Agreement v4 Section 16.1 says **Michigan**; the Terms of Service Section 45 say **Texas, Harris County**. Neither matches a New Jersey company. Counsel should choose the governing law and venue for v5 and the Terms; this draft leaves both texts exactly as published.
-6. **Stripe and banking identity** are owner verifications (section 10), not contract text.
+5. **Governing law (owner preference 2026-12-10, subject to counsel):** v5 Section 16 and Terms v5 Section 45 now name **New Jersey** law and **Hudson County, New Jersey** courts (replacing Michigan and Texas / Harris County). Counsel to confirm, including the enforceability of the Terms' class-action and jury-trial waivers (Sections 43 and 44) under New Jersey law. See also `docs/legal/governing-law-and-address-corrections-draft-2026-11.md`.
+6. **Transition clause:** v5 adds 18.3: ADVANTAGE.BID LLC is the party to v5; earlier signed versions (including those naming Advantage Auction Company, LLC d/b/a Advantage.Bid) are unchanged and keep governing auctions published under them; v5 governs auctions published after acceptance. Counsel to confirm whether an assignment from the earlier business is also needed.
+7. **Stripe and banking identity** are owner verifications (section 10), not contract text.
 
 ## 3. Proposed Seller Agreement v5: changed sections (before and after)
 
@@ -88,11 +89,23 @@ After: "For an individual Seller, net proceeds are not reduced by any seller fee
 | 7.2 / 7.4 | Hammer price less 3% | Sold price less listed adjustments only |
 | 6.7 to 6.9, AP addendum fees | unchanged | unchanged |
 
+## 4A. Other active legal documents: entity consistency (identity only)
+| Document | Entity text today | Proposed (not applied) |
+|---|---|---|
+| Privacy Policy (`public/privacy.html`) | "Advantage.Bid" only; contact block "Advantage.Bid" | Opening: "Advantage.Bid, operated by ADVANTAGE.BID LLC, a New Jersey limited liability company ("Advantage.Bid," ...)"; contact block "Advantage.Bid (ADVANTAGE.BID LLC)". No other change. |
+| Buyer Terms page (`public/buyer-terms.html`) | Renders the current `buyer_terms` version from the database | Follows Terms v5 when published |
+| Terms page (`public/terms.html`) | "operated by Advantage.Bid"; Texas / Harris County | Mirror Terms v5 when published |
+| Auction Partner addendum | "Advantage Auction Company, LLC d/b/a Advantage.Bid" | ADVANTAGE.BID LLC line (item 4 above); New Jersey governing law to match, when next published |
+| Data deletion page | No entity text | No change |
+| Public pages and code | No "Advantage Auction Company" on public pages; admin-only "AAC" labels | Brand project TODO 006 |
+The mailing address 2205 Ogden Hwy, Adrian, MI appears in the Terms and Privacy contact blocks. It is a legitimate mailing address (owner, 2026-11-16) and is not an entity statement; left unchanged.
+
 ## 5. Terms of Service revisions (buyer and general terms, v4 to v5)
-1. **Operator line** (new, after the title): "Advantage.Bid is operated by ADVANTAGE.BID LLC, a New Jersey limited liability company." (The v4 Terms name no entity.)
-2. **Fees section cross-reference** (optional): "Seller fees are described in the Seller Agreement and on Advantage.Bid's pricing pages."
-3. **Governing law and venue (Section 45, Texas / Harris County):** counsel decision (section 2 item 5); unchanged in this draft.
-4. **No change for buyers:** buyer's premium, taxes and Schedule A fees are unchanged; the premium and taxes stay disclosed at registration, on the lot page and at checkout.
+1. **Operator entity:** the opening paragraph and Section 3 name ADVANTAGE.BID LLC, a New Jersey limited liability company, as the operator; Section 3 describes the nationwide online auction and estate sale marketplace.
+2. **Seller fees cross-reference (Section 3):** "The fees sellers pay are set out in the Seller Agreement and on Advantage.Bid's pricing pages; they do not change the amounts buyers pay under these Terms."
+3. **Governing law and venue (Section 45):** New Jersey law, Hudson County, New Jersey courts (owner preference, subject to counsel).
+4. **Contact block (Section 47):** "Advantage.Bid (ADVANTAGE.BID LLC)".
+5. **No change for buyers:** buyer's premium, taxes and Schedule A fees are unchanged; the premium and taxes stay disclosed at registration, on the lot page and at checkout.
 
 ## 6. Public pricing qualification (for approval)
 Shown on or directly beside the claim on pricing and seller pages (not required inside the BD banner image itself, which links to the page carrying it):
@@ -107,12 +120,12 @@ Claim notes: "No Credit Card Processing Fees" is true for completed sales (6.3),
 - **Existing seller acceptance:** required at the seller's next new listing or storefront publication, in the app, without email; earlier agreements remain valid for auctions already published.
 
 ## 8. Decisions still needed (owner or counsel; not decided here)
-1. Counsel approval of the v5 text and the Terms revisions, and the effective date. **Counsel and owner.**
-2. Governing law and venue for v5 and the Terms (Michigan and Texas today). **Counsel.**
-3. Whether existing v4 agreements were assigned to ADVANTAGE.BID LLC or transition on v5 acceptance. **Counsel.**
-4. The 30-day notice period and method. **Counsel.**
+1. Counsel approval of Seller Agreement v5, Terms v5 and the Privacy Policy identity line, and the effective date. **Counsel and owner.**
+2. Confirm New Jersey law and Hudson County venue (owner preference) and the Terms' class-action and jury waivers under New Jersey law. **Counsel.**
+3. Confirm the 18.3 transition clause, and whether an assignment of existing v4 agreements to ADVANTAGE.BID LLC is also needed. **Counsel.**
+4. The 30-day notice period and method (owner approved; counsel to confirm). **Counsel.**
 5. Whether "No Credit Card Processing Fees" needs a stronger qualifier because of 6.6. **Counsel.**
-6. Dispute fee allocation when a buyer wins a chargeback on an individual auction (draft: Advantage.Bid bears it). **Owner and counsel.**
+6. Dispute fee allocation: owner decided Advantage.Bid absorbs standard dispute fees on individual auctions, subject to 6.6 (in 6.6A). **Decided.**
 7. Whether 6.6A is wanted or the existing text suffices. **Counsel.**
 8. Existing v4 sellers whose auctions were frozen at 3% keep those terms; any goodwill adjustment is a separate financial decision and is not proposed.
 9. The seller-caused refund cost-recovery clause stays off and unpublished. **Owner and counsel.**

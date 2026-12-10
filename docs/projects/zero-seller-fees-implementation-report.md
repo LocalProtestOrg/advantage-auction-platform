@@ -152,3 +152,6 @@ Company knowledge now separates 2011 experience, the former Houston business, th
 
 ## Changes since the 2026-12-09 validation
 Sasha prompt and knowledge text (company facts), the v5 proposed document and rehearsal script, legal draft, TODO files and this report. No pricing, billing, settlement, payment, webhook or page code changed, so the financial, Connect, dispute and integrity validations stand and were not repeated.
+
+## Final legal drafts (2026-12-10, owner business decisions incorporated)
+Seller Agreement v5 (`docs/legal/seller-agreement-v5-proposed.md`) and Terms of Service v5 (`docs/legal/terms-of-service-v5-proposed.md`): New Jersey law, Hudson County venue, 18.3 transition clause, Terms operator line and contact block. Privacy Policy and other active documents reviewed for entity identity (legal draft section 4A; proposed, not applied). Rehearsal rerun on the final v5 text: 18/18 PASS. Not published. TODO 006 now includes the machine-readable company information audit (llms.txt, robots, sitemaps, structured data, listings).

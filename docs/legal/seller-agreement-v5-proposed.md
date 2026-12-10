@@ -1,4 +1,4 @@
-<!-- PROPOSED Seller Agreement version 5 (Zero Seller Fees, ADVANTAGE.BID LLC). DRAFT FOR OWNER AND COUNSEL REVIEW. NOT PUBLISHED. On approval this body replaces the Agreement body section of docs/seller-agreement-v1-content.md and is published with scripts/prod-publish-seller-agreement-version.js. -->
+<!-- PROPOSED Seller Agreement version 5 (FINAL DRAFT 2026-12-10 for counsel review). NOT PUBLISHED. Business decisions approved by the owner; legal review pending. On approval this body replaces the Agreement body section of docs/seller-agreement-v1-content.md and is published with scripts/prod-publish-seller-agreement-version.js. -->
 
 # Advantage.Bid Seller Consignment and Auction Services Agreement
 
@@ -168,9 +168,9 @@ Advantage determines whether a sale is a Website Sale or a Marketplace Sale from
 
 ## 16. Dispute Resolution and Governing Law
 
-16.1 This Agreement is governed by the laws of the State of Michigan, without regard to conflict-of-laws principles.
+16.1 This Agreement is governed by the laws of the State of New Jersey, without regard to conflict-of-laws principles.
 
-16.2 The parties will attempt in good faith to resolve disputes informally before pursuing formal proceedings, in the courts or forum designated by Advantage's then-current policies, to the extent permitted by law.
+16.2 The parties will attempt in good faith to resolve disputes informally before pursuing formal proceedings. Unless otherwise required by law, any formal proceeding arising out of or relating to this Agreement shall be brought in the state or federal courts located in Hudson County, New Jersey, and the parties consent to personal jurisdiction and venue in those courts.
 
 ## 17. Electronic Signature and Consent
 
@@ -183,6 +183,8 @@ Advantage determines whether a sale is a Website Sale or a Marketplace Sale from
 18.1 This Agreement, together with the Seller's terms of record and the Platform policies it references, is the entire agreement between the parties regarding its subject matter.
 
 18.2 Advantage may issue updated versions of this Agreement. A new version applies to the Seller upon the Seller's execution of that version; the signed version in effect for a given auction governs that auction.
+
+18.3 **Current contracting entity and earlier versions.** ADVANTAGE.BID LLC is the party to this version. Earlier versions of this Agreement that the Seller signed, including versions naming Advantage Auction Company, LLC d/b/a Advantage.Bid, are not changed by this version and continue to govern the auctions published under them, including their fee terms. This version governs auctions the Seller publishes, or Advantage.Bid publishes for the Seller, after the Seller accepts it.
 
 ---
 

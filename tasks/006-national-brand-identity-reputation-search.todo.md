@@ -23,3 +23,10 @@ Deliver: prioritized implementation plan for owner approval after the release.
 - Never publish the EIN, registration or tax certificate numbers, or the owner's personal details.
 - Phase 1 starting inventory: Auction Partner addendum entity line (proposed fix in docs/legal/zero-seller-fees-legal-revisions-draft-2026-12.md); admin-only "AAC" labels (moderation, invoices placeholder "AAC-", seller dashboard comment); code comment in src/lib/tenantContext.js; governing-law choice (Michigan in the Seller Agreement, Texas in the Terms) is a counsel item; Stripe account display name "Advantage Auction Co." (owner checklist in the release report); BD pages, metadata, structured data, social profiles and business listings.
 - Starts immediately after the verified production deployment; coordinate with the SEO and Growth Dashboard initiative.
+
+## Requirement added 2026-12-10 (owner): machine-readable company information audit
+Audit llms.txt and llms-full.txt (if present), robots.txt, XML sitemaps, Organization structured data, metadata, canonical URLs, About Us content, business directory listings, social profiles, historical rebranding announcements, existing company descriptions and search indexing, across www.advantage.bid, bid.advantage.bid and any other Advantage.Bid-controlled domain or subdomain. Determine with evidence whether outdated descriptions, geographic references, pricing or the former name could be contributing to incorrect search or generated search answers (do not assume llms.txt is the cause; document what is found and where). Then make the public record consistent:
+- Current identity: Advantage.Bid, operated by ADVANTAGE.BID LLC, a New Jersey limited liability company.
+- Auction industry experience since 2011; former business Advantage Auction Company, Houston (history kept, never erased).
+- Current model: nationwide online auction and estate sale marketplace serving individuals, families and professional sellers throughout the United States; never characterized as a regional Houston auction company.
+High priority immediately after the verified production deployment; does not delay the release.
