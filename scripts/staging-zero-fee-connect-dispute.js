@@ -105,10 +105,21 @@ async function waitPaid(auctionId) {
   for (let i = 0; i < 20 && !dispute; i++) { const l = await stripe.disputes.list({ payment_intent: intent, limit: 1 }); dispute = l.data[0]; if (!dispute) await sleep(3000); }
   check('Stripe itself created a dispute for the test charge', !!dispute, dispute && { id: dispute.id, reason: dispute.reason, status: dispute.status });
   if (dispute) {
-    let row = (await q(`SELECT id, status FROM payment_disputes WHERE stripe_dispute_id = $1`, [dispute.id]))[0];
-    let viaWebhook = !!row;
-    if (!row) { await disputeService.handleDisputeEvent({ id: 'evt_zsf_' + stamp, type: 'charge.dispute.created', data: { object: dispute } }, { getStripe: () => stripe }); row = (await q(`SELECT id, status FROM payment_disputes WHERE stripe_dispute_id = $1`, [dispute.id]))[0]; }
-    check('dispute recorded' + (viaWebhook ? ' (arrived by Stripe webhook)' : ' (real Stripe object, handler invoked directly; no webhook arrived in 60s)'), !!row, row);
+    let row = null;
+    for (let i = 0; i < 30 && !row; i++) { row = (await q(`SELECT id, status FROM payment_disputes WHERE stripe_dispute_id = $1`, [dispute.id]))[0]; if (!row) await sleep(3000); }
+    const viaWebhook = !!row;
+    check('dispute recorded by a SIGNED Stripe webhook delivery to the staging endpoint (handler not invoked by this script)', viaWebhook, row);
+    if (!row) { await disputeService.handleDisputeEvent({ id: 'evt_zsf_' + stamp, type: 'charge.dispute.created', data: { object: dispute } }, { getStripe: () => stripe }); row = (await q(`SELECT id, status FROM payment_disputes WHERE stripe_dispute_id = $1`, [dispute.id]))[0]; check('fallback: handler invoked directly with the real Stripe object', !!row, row); }
+    const ev = (await q(`SELECT event_type, status FROM stripe_webhook_events WHERE event_type LIKE 'charge.dispute.%' ORDER BY received_at DESC LIMIT 3`));
+    console.log('webhook events seen', JSON.stringify(ev));
+    // idempotency: the same dispute event again must not create a second record
+    await disputeService.handleDisputeEvent({ id: 'evt_zsf_replay_' + stamp, type: 'charge.dispute.created', data: { object: dispute } }, { getStripe: () => stripe });
+    const cnt = (await q(`SELECT count(*)::int n FROM payment_disputes WHERE stripe_dispute_id = $1`, [dispute.id]))[0].n;
+    check('replaying the same dispute event is idempotent (one record)', cnt === 1, cnt);
+    // security: an unsigned or wrongly signed POST to the webhook endpoint is rejected
+    const bad = await fetch('https://advantage-staging-production.up.railway.app/api/payments/webhook', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Stripe-Signature': 't=1,v1=deadbeef' }, body: JSON.stringify({ id: 'evt_fake', type: 'charge.dispute.created', data: { object: { id: 'dp_fake' } } }) });
+    check('unsigned/forged webhook is rejected (4xx)', bad.status >= 400 && bad.status < 500, bad.status);
+    check('forged dispute created no record', (await q(`SELECT count(*)::int n FROM payment_disputes WHERE stripe_dispute_id = 'dp_fake'`))[0].n === 0);
     const hold = (await q(`SELECT settlement_status FROM seller_payouts WHERE auction_id = $1`, [D.a]))[0];
     check('seller payout on hold for the disputed auction', hold && hold.settlement_status === 'on_hold', hold);
     const t2 = await engine.computeSettlement(D.a);
