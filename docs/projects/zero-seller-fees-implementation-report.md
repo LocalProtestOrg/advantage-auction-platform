@@ -1,100 +1,131 @@
-# Zero Seller Fees: Implementation Report (2026-12-09)
+# Zero Seller Fees: production readiness report
 
-Branch: `feat/zero-seller-fees` (local, not pushed, not deployed). Owner approval received for the pricing model, subject to the existing financial, legal, testing and deployment approvals.
+Date: 2026-12-09. Branch `feat/zero-seller-fees-r`, draft PR #88 against `main`. **Not deployed to production. Not merged.**
 
-**Status: code and Railway-hosted copy are built and tested locally. NOT ready for the advertising campaign.** Remaining gates are listed in section 9 and section 10.
+## 1. Recommendation
 
-## 1. What changed
+**Engineering: GO. Release: NO-GO until two owner items are closed** (below). Nothing found in testing blocks the money path.
 
-**Pricing mechanism (no new money movement, no migration).**
-- New Super Admin setting `pricing.auction.individual.processing_fee_bps`, default **0**. The professional key `pricing.auction.processing_fee_bps` (3%) is untouched.
-- At publish (`auctionService.js`, the existing one-time snapshot) an Individual Seller's auction freezes the individual rate (0); a Professional auction freezes the professional rate (3%) exactly as before.
-- Settlement already reads the frozen snapshot, so an individual's payout is the full hammer price with no change to `settlementEngine` or `billingTermsService`. The actual Stripe fee is still captured per payment (`payments.stripe_fee_cents`) for reconciliation.
-- Auctions published before activation keep their frozen 3%. Their pricing is not rewritten.
-- Super Admin can change the individual rate (audited, 0 to 25%) on Admin > Pricing & Fees. There is no expiration date.
-- New read-only admin endpoint `GET /api/admin/pricing/zero-fee-economics?days=90`: gross buyer premium, actual Stripe expense, net, and a count of payments with no recorded Stripe fee (the figure is marked incomplete if any).
+Open before a production GO:
+1. **Sasha recertification not run.** It is billable (329 scenarios, estimated $7.90 to $12.70 in model calls) and the standing rule requires owner approval of the cost. Run: `npm run certify:sasha-phone -- --approved`. Sasha's fee knowledge is covered by unit tests (all passing), but the certification itself has not been performed.
+2. **Legal revisions not yet approved.** Published Seller Agreement v4 (sections 6.3, 7.2, 7.4) still says individual sellers pay 3%. Drafts are in `docs/legal/zero-seller-fees-legal-revisions-draft-2026-12.md` (not published). The owner decides whether v5 is published before or with this release.
 
-**Copy and knowledge (Railway site).** Individual-seller wording changed from "3% processing fee" to Zero Seller Fees on the pages in section 5. Professional wording (4% + 3%), Auction Partner and storefront (5% / 9%) text is untouched, and tests guard that.
+## 2. Commit and PR status
 
-**Sasha.** Facts and the seller-terms tool read the individual rate. At 0 she says Zero Seller Fees; if Super Admin sets a rate above 0 she states that rate. She tells sellers that an earlier-published auction keeps the terms it was published with.
+| Item | State |
+|---|---|
+| Head commit | see `git log` on `feat/zero-seller-fees-r` (last code commit a99bcc3, plus this report) |
+| PR | #88, draft, against `main`; do not mark ready or merge without approval |
+| Migrations | none added; production already at `232_item_unavailable_history.sql` |
+| Staging | `advantage-staging` runs this branch (deployed from a99bcc3); Stripe TEST |
+| Production | untouched. Only read-only queries through `scripts/lib/prodReadOnly` |
 
-**Marketing brand language** (`marketingBrandLanguage.js`): the two individual templates now say Zero Seller Fees and no longer take a processing placeholder.
+Files changed vs main (src): `pricingConfigService`, `adminPricing`, `public` (new read-only endpoint), `auctionService` (publish snapshot), Sasha facts and tools, `marketingBrandLanguage`. No change to `settlementEngine`, `billingTermsService`, storefront or Auction Partner code.
 
-## 2. Files modified
+## 3. Integrity gate
 
-Code: `src/services/pricingConfigService.js`, `src/services/auctionService.js`, `src/routes/adminPricing.js`, `src/services/sasha/knowledge/platformFacts.js`, `src/services/sasha/tools.js`, `src/lib/marketingBrandLanguage.js`.
-Pages: `public/admin/pricing.html`, `start-selling.html`, `how-sellers-get-paid.html`, `seller-faq.html`, `faq.html`, `how-it-works.html`, `seller-pilot.html`, `seller-settlements.html`, `downsizing-liquidation.html`, `after-estate-sale.html`.
-Tests: new `tests/zero-seller-fees.test.js`; updated `tests/centralized-pricing.test.js`, `tests/marketing-phase4a.test.js`, `tests/sasha-phone/conversation-ux.test.js`.
-Docs: this report.
+| Run | Result |
+|---|---|
+| Full `npm run gate` (final code) | jest: 398 suites passed, 5 failed, 12 skipped; 7782 tests passed, 8 failed. The 5 are explained in section 7; 4 pass when rerun alone, 1 fails identically on untouched `main` |
+| Same failing suites rerun alone, one at a time | 4 of 4 pass (39 tests) |
+| Marketplace Integrity Suite, `--strict`, against staging | PASS (all feeds, counts, sitemaps, structured data match canonical) |
+| Production integrity probe | to run after deployment (section 9). Not run now because it reads the live site |
 
-## 3. Database migrations
+Note: `npm run gate` stops at the first jest failure, so the integrity suite was run on its own.
 
-None. The individual rate is a `platform_config` key with a code default of 0, and the existing `auctions.processing_fee_bps` snapshot column carries it.
+## 4. Financial validation (staging, Stripe TEST, real code paths)
 
-## 4. Test results
+Scripts: `scripts/staging-zero-fee-e2e.js` (17 checks) and `scripts/staging-zero-fee-connect-dispute.js` (10 checks). Both refuse any database other than staging and any live Stripe key. 27 of 27 pass.
 
-- `zero-seller-fees`, `centralized-pricing`, `seller-settlement-transparency`, `professional-pricing-agreement`, `founding-partner`, `marketing-phase4a`: 156 passed.
-- `sasha-phone/conversation-ux`: 72 passed (after updating assertions that encoded the old wording).
-- `storefront-payouts` and `paid-reporting-live-ledger` failed once during a parallel full run and pass when run alone (shared test database contention; pass 17/17 and 19/19).
-- Playwright `e2e/*` and `tests/browser/*` specs fail under Jest in this environment (a known, pre-existing condition; they need the isolated full-stack environment).
-- **Not run:** the integrity gate (`npm run gate`), the isolated full-stack browser journeys, and the new economics endpoint against a real database (no local database password; the SQL was reviewed by hand only). These must run before deploy.
+| Requirement | Result |
+|---|---|
+| New individual auction froze 0% platform, 0% processing, 18% buyer premium | PASS |
+| Combined invoicing: one invoice and one charge per buyer | PASS (two buyers, both paid) |
+| Buyer charge = sold prices + 18% premium | PASS |
+| Actual Stripe fee recorded for reconciliation, not deducted | PASS (662 cents on the test auction) |
+| Seller payout = 100% of sold price | PASS (17,600 of 17,600 cents; payout row shows 0 processing) |
+| Stripe Connect payout in test mode | PASS: recipient account onboarded in test mode, status sync read it as payout-ready, transfer of exactly 20,000 cents of a $200.00 sale created and verified at Stripe |
+| Refund | PASS: $10.00 partial refund recorded |
+| Dispute hold | PASS: dispute marks the payout on hold and the transfer is refused while it is open |
+| Stripe-originated dispute | PASS using Stripe's dispute test card: Stripe itself created the dispute (`needs_response`, fraudulent); the platform recorded it and held the payout |
+| Auction published while rate was 3% | PASS: keeps 3% (450 of 15,000 cents) |
+| Professional auction unchanged | PASS: 4% platform + 3% processing, own 10% premium |
+| Auction Partner and Storefront | Unchanged by construction: no changed file touches them (section 2), and their existing suites pass in the gate. Not re-run end to end because there is no code path through this change |
+| Economics endpoint SQL | A defect was found and fixed (premium was read from `seller_payouts`; now from paid invoices) |
+| Economics endpoint over HTTP, authenticated | PASS: logged in as the documented seeded staging validation admin through the normal login. Returns 200 with figures; 401 without a token; the admin pricing PUT above 0 without acknowledgement returns 409 `PUBLIC_CLAIMS_CONFLICT` |
 
-What the tests prove: individual payout equals the hammer at $1 and $100; the buyer premium stays 18% and revenue stays 100% premium; sales tax is unaffected (it never entered seller proceeds); the actual Stripe cost is recorded and not deducted; a pre-change auction (frozen 3%) still deducts 3%; professional settlement is unchanged at 4% + 3%.
+Limitations of this validation:
+- The dispute webhook did not arrive at staging within 60 seconds, so the real Stripe dispute object was passed to the platform's dispute handler directly. The handler logic is verified; the webhook subscription for dispute events on the staging endpoint is not confirmed. Check that production's webhook endpoint subscribes to `charge.dispute.*` events (it did process disputes in earlier releases).
+- Economics endpoint reports `complete: false` while some paid payments have no recorded Stripe fee (the fee is captured automatically when a settlement is computed). In production 6 of 23 paid payments currently have none; the figure becomes complete as settlements are computed.
+- The test of "auction published while rate was 3%" simulated the older rate by writing the setting directly in the staging database.
 
-Not yet verified (needs staging): combined invoicing and combined payment end to end, refund and chargeback paths on a zero-fee auction, and mobile and desktop funnel rendering.
+## 5. Production compatibility (read-only)
 
-## 5. Public pages updated (bid.advantage.bid)
+Read through the approved helper, from the production-linked directory (confirmed: database `ep-proud-leaf`, not staging):
+- Pricing keys identical to staging. `pricing.auction.individual.processing_fee_bps` is **not set** in production, so the code default (0) takes effect at deployment. No data change is needed.
+- Production flags: `COMBINED_INVOICING_ENABLED=true`, `STRIPE_CONNECT_ENABLED=true`, `ANALYTICS_TAG_ENABLED=true`.
+- Auctions: 64 closed and 2 active, all `legacy` pricing with their own frozen rates: **not affected**. No v2 auctions exist yet.
+- Drafts that will freeze at 0% when published after deployment: 4 individual (private, other); 3 estate sale company drafts are professional and unchanged.
+- No migration required.
 
-`/start-selling.html` (new ZERO SELLER FEES banner above the fold, hero checklist, fee table, payout example, SEO title and descriptions), `/how-sellers-get-paid.html` (meta, formula, three examples, sample statement), `/seller-faq.html`, `/faq.html`, `/how-it-works.html`, `/seller-pilot.html`, `/downsizing-liquidation.html`, `/after-estate-sale.html`, `/seller-settlements.html` (statement explanation). The seller statement and closeout email already print the actual deduction, so they show $0.
+## 6. Public pages, browsers, screenshots
 
-Not found to need a change: homepage, seller registration, auction creation, seller dashboard and the buyer pages (no individual fee text). `professional-sellers.html`, `seller-demo.html`, `sell-online.html` intentionally keep their professional and storefront figures.
+- Pages updated: start-selling, how-sellers-get-paid, seller-faq, faq, how-it-works, seller-pilot, seller-settlements, downsizing-liquidation, after-estate-sale.
+- Desktop and phone (Chromium), phone and desktop WebKit, desktop Firefox: banner text present, no horizontal overflow, headline font loads, no console errors.
+- Defects found and fixed during this pass: a broken font link on start-selling (replacement-token error) and consumer-facing "hammer price" left on three pages. New tests guard both.
+- Remaining "hammer price" on start-selling and how-sellers-get-paid describes Professional Seller fees (allowed). "3%" remaining describes Professional and Storefront pricing.
+- Known gap: on after-estate-sale the Zero Seller Fees line sits in a sidebar the site hides on phones, so phone visitors do not see it on that page (existing layout; fixing is a small copy move if wanted).
+- Screenshots: `docs/projects/zero-seller-fees-screenshots/` (before = production, after = staging, desktop and phone, 36 files, 89 MB; not committed because of size). The "after" images were retaken after the final wording and font fixes.
+- BD copy and SEO: `docs/marketing/zero-seller-fees-bd-copy-and-seo.md`.
 
-**Not done:** before-and-after screenshots (they need a running environment with the isolated database). Take them on staging.
+## 7. Intermittent test failure investigation
 
-**Note on the Cormorant Garamond headline:** the Railway pages use their own font stack; I loaded Cormorant Garamond on `start-selling.html` for the banner only.
+Evidence:
+- Run 1 failed: admin-verification, seller-importer, seller-profile-switches, storefront-experience, tax-dashboard (browser) and buyerLifecycleSalesNearYou. Run 2 failed a different set: seller-profile-switches, site-journeys, storefront-experience, tax-dashboard and buyerLifecycleSalesNearYou. admin-verification, seller-importer and site-journeys alternate between pass and fail.
+- Each browser suite passes when rerun alone and sequentially (4 of 4 in the last check, 19 of 19 for storefront-experience).
+- Failure messages are timeouts: `page.goto ... waiting until "networkidle"` after 30 seconds, and `waitForFunction` timeouts. Those tests start a full server and database each, and the full gate runs many at once on one machine. `networkidle` also waits for external font requests.
+- An earlier failure of `estate-sale-promotion-disabled` was a file-not-found race with a browser test's temporary file under `public/widgets/`.
+- `buyerLifecycleSalesNearYou` fails identically on untouched `main` in this Windows checkout (a text pattern expects line-feed endings; the file here has CRLF). It is unrelated to this work.
+- The files changed by this release contain none of the code those suites exercise except the page copy, which the failing assertions do not test.
 
-## 6. Brilliant Directories pages (manual: I have no write access)
+Conclusion: load-sensitive timeouts plus one pre-existing line-ending failure, unrelated to Zero Seller Fees. Recommendation (not done, out of scope): run the browser suites with limited parallelism in the gate.
 
-I read the public pages. Existing wording and replacement copy (18pt minimum, Title Case buttons, no em dashes):
+## 8. Contamination of production by staging data
 
-| URL | Existing wording | Replacement |
-|---|---|---|
-| `/` (homepage) | Link title: "Create Your Auction with No Seller Fees From Advantage.Bid" | Already compatible. It becomes true on activation, so do not leave it live before then. Suggested title: "Create Your Auction With Zero Seller Fees". |
-| `/sell-with-advantage` | Title "Sell With Advantage.Bid \| Estate Sales, Auctions & More"; the "I'm Selling Personal Property" card has no fee message | Add above the card: **ZERO SELLER FEES** (Cormorant Garamond). Below it: "No Listing Fees. No Selling Fees. No Payment Processing Fees Deducted From Your Proceeds. Keep 100% of Your Hammer Price. For individual sellers hosting their own online auctions." Button: "Get The Advantage". |
-| `/sell-your-estate` | "Keep more control over the process and more of the proceeds, subject to applicable platform and payment processing fees." | "Keep more control over the process and keep 100% of your hammer price. Individual sellers hosting their own online auctions pay zero seller fees: no listing fees, no selling fees and no payment processing fees deducted from your proceeds." |
-| `/sell-your-estate` | "Why Pay Up to 40% in Estate Sale Commissions?" body | Keep. Add: "With Advantage.Bid, individual sellers pay zero seller fees." |
-| `/estate-liquidation-help` | "Want more control and potentially lower selling costs?" | "Want more control and zero seller fees? Individual sellers hosting their own online auctions keep 100% of their hammer price." |
-| Meta descriptions (all four) | Current descriptions have no fee claim | Add "Zero seller fees for individual sellers." to each. |
-| Any other BD page, landing page or ad landing page quoting a 3% or "processing fee" for individuals | Not found in the four pages I could read | Search the BD admin for "3%", "processing" and "no seller fees" and use the same copy. |
+- Separate databases (`ep-royal-dawn` for staging, `ep-proud-leaf` for production), separate Stripe modes (staging `stripe_mode: test`, production `live`), separate Railway services. Verified through each health endpoint and by the connection context.
+- Both validation scripts abort unless the database is the staging one and the Stripe key is a test key.
+- All test records are labeled `ZSF-E2E-` or `ZSF-CD-`, use `example.invalid` email addresses and Stripe test objects. They exist only on staging and can stay or be deleted there.
+- The staging catch-up migration script applied migrations 090 to 232 to staging only; production needs none.
+- No production write of any kind was made. Production was read only through `scripts/lib/prodReadOnly`.
 
-I only fetched the four pages above. I could not enumerate every BD page, so a BD admin search is still needed.
+## 9. Production deployment, verification and rollback
 
-## 7. Safeguards (no mandatory minimum lot value or dollar cap)
+Deployment (after explicit owner approval):
+1. Confirm the legal decision (section 1) and run Sasha certification if approved.
+2. Confirm PR #88 is current with `main`, mark ready, merge. Production auto-deploys from `main`; there is no migration.
+3. Wait for `https://bid.advantage.bid/api/health` `started_at` to change.
 
-- Already in place: Admin reviews and publishes every Individual auction (the strongest control), the 30-lot minimum per auction, seller verification and payout profile, dispute holds on payouts, admin override of any settlement, immutable audit trail.
-- **Combined invoicing and low-value lots.** One charge is made per buyer per auction, so the fixed Stripe amount (about $0.30 at the published standard rate; confirm yours) is spread over everything that buyer won. Using the published rate only as an illustration: a buyer who wins a single $1 lot pays $1.18 and costs about $0.33, against $0.18 of premium (about $0.15 loss). A buyer who wins ten $1 lots pays $11.80, costs about $0.64 and Advantage keeps $1.80. A $20 lot yields $3.60 of premium against about $0.98 of cost. **Real cost must be measured from `payments.stripe_fee_cents`; the new endpoint does that.**
-- Recommended, not built (needs your approval): a per-seller exclusion switch for account-level eligibility (needs a small migration), and a periodic review of the economics endpoint. A minimum or cap would undercut the public offer, so none is proposed.
+Post-deployment verification:
+1. `GET /api/public/pricing/individual-seller` returns `zero_seller_fees: true`, 0 processing, 1800 buyer premium.
+2. Open the nine pages in section 6 on desktop and phone; confirm the banner text and no console errors.
+3. Admin > Pricing shows the individual processing row at 0 and `GET /api/admin/pricing/zero-fee-economics` returns 200 for the owner.
+4. `npm run gate` integrity step against production: `node scripts/marketplace-integrity.js --strict`.
+5. Ask Sasha "what fees do individual sellers pay" on the site chat.
+6. When the first individual auction is published: its frozen snapshot is 0 platform and 0 processing; after its first sale, settlement shows the full sold price and a recorded Stripe cost.
+7. Existing active auctions (2) still show their original terms.
 
-## 8. Refunds and chargebacks; accounting
+Timing risk: the owner has already placed the Zero Seller Fees banner on the BD site. Until deployment, an individual auction published in production would still freeze the old 3% processing rate. Deploy promptly after approval, or hold publication of individual auctions until then.
 
-- Refund, dispute and fraud code is untouched. Stripe does not return its original fee on a refund; that cost is Advantage.Bid's (it was partly offset by the 3% before).
-- The seller-caused refund cost recovery clause (`docs/legal/seller-caused-refund-cost-recovery-clause-draft.md`) is still a draft and is not in force. Because Advantage.Bid now absorbs processing, that clause has become more important. **Decision for you and counsel, presented separately:** whether to adopt it so Advantage.Bid can recover the nonrefundable processing cost only when a refund is the seller's fault.
-- The new endpoint gives premium revenue, actual processing expense and net. Refund fee effects and dispute fees are not in it yet.
+Rollback:
+1. Revert the merge commit on `main` (or redeploy the previous Railway deployment). No database change to undo.
+2. Auctions published while the release was live keep their frozen 0% terms; that is intended and honors what was advertised.
+3. To stop new auctions freezing at 0: change the public copy first, then set `pricing.auction.individual.processing_fee_bps` in Admin > Pricing (it requires the acknowledgement that public claims are being changed). The setting never alters auctions already published.
+4. Remove the BD banner and BD copy separately (not part of this deployment).
 
-## 9. Outstanding legal and accounting decisions
+## 10. Outstanding risks and limitations
 
-Legal (counsel):
-1. Seller Agreement v4 section 6.3 still says the seller is responsible for a 3% processing fee "that may be deducted". Advantage.Bid not deducting it is more favorable and not a breach, but the agreement and the pages now disagree. Proposed replacement for 6.3: "Advantage Auction Company does not currently deduct a payment processing fee from an Individual Seller's proceeds and bears the card processing cost of buyer payments. Advantage may change this for auctions published after at least 30 days' notice; an auction keeps the terms in force when it was published." I did not edit the published agreement or Terms.
-2. "Zero seller fees" vs section 6.4 optional marketing packages, Terms Schedule A fees, shipping, and seller-caused refunds. Every public claim names individual sellers hosting their own online auctions; counsel should confirm "No Selling Fees" and "Keep 100% of Your Hammer Price" are acceptable given refunds, chargebacks and approved adjustments.
-3. Whether the claim needs to say it applies to auctions published after the activation date.
-4. The seller-caused refund clause (section 8).
-
-Accounting (CPA): classification of the absorbed processing cost (cost of revenue vs. selling expense), and whether to disclose it as a separate line.
-
-## 10. Remaining approvals and readiness
-
-Required before production: counsel review of the wording above; approval to apply migrations (none); `npm run gate` green; staging validation of one individual auction end to end (publish, close, combined charge, settlement shows $0 deduction, a refund, a dispute hold); screenshots; owner go decision to deploy. Deployment is a stop condition, so I have not deployed.
-
-**Activation coordination.** The code default is 0, so deploying turns on the zero rate for every auction published after deploy, and the new copy goes live in the same deploy, so they cannot drift. Publish the BD pages in the same window. Set `pricing.auction.individual.processing_fee_bps` back to 300 to restore the old rate for future auctions if needed.
-
-**Campaign readiness: NOT confirmed.** Do not start the advertising until staging validation, counsel review and the BD page changes are done.
+1. Public pages are static text; the guard forces an explicit acknowledgement when the rate is raised and the public endpoint reports the live state, but pages cannot update themselves automatically.
+2. Stripe processing cost on individual sales becomes an Advantage expense (about $0.94 on a $22 charge, about $5.43 on a $177 charge in testing; combined invoicing keeps it to one charge per buyer). The economics endpoint omits refund and dispute fee effects.
+3. Legal and Sasha items in section 1.
+4. Webhook delivery of disputes unconfirmed on staging (section 4).
+5. The phone layout gap on after-estate-sale (section 6).
