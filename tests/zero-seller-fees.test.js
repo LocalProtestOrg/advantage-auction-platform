@@ -125,3 +125,18 @@ describe('admin rate cannot silently contradict the public Zero Seller Fees clai
     expect(read('src', 'routes', 'public.js')).toMatch(/'\/pricing\/individual-seller'/);
   });
 });
+
+describe('consumer-facing Zero Seller Fees copy', () => {
+  const pages = ['start-selling', 'how-sellers-get-paid', 'seller-faq', 'faq', 'how-it-works', 'seller-pilot', 'seller-settlements', 'downsizing-liquidation', 'after-estate-sale'];
+  test('no sentence promising individual sellers zero fees or 100% uses "hammer price"', () => {
+    for (const p of pages) {
+      const html = read('public', p + '.html').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      for (const sentence of html.split(/(?<=[.!?])\s+/)) {
+        if (/zero seller fees|keep 100%/i.test(sentence)) expect({ p, bad: /hammer/i.test(sentence) }).toEqual({ p, bad: false });
+      }
+    }
+  });
+  test('every stylesheet link in the sales pages is a real URL (no stray replacement tokens)', () => {
+    for (const p of pages) expect(read('public', p + '.html')).not.toMatch(/\$1[A-Za-z]/);
+  });
+});
