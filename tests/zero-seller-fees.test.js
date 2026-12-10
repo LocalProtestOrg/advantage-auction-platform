@@ -150,6 +150,8 @@ describe('Sasha company identity facts', () => {
     expect(t).toMatch(/dates back to 2011/);
     expect(t).toMatch(/previously operated as Advantage Auction Company/);
     expect(t).toMatch(/not a temporary promotion and has no set end date/);
+    expect(t).toMatch(/ADVANTAGE.BID LLC, a New Jersey limited liability company formed in 2026; that formation date is not when our experience began/);
+    expect(t).not.toMatch(/d{2}-d{7}/);   // never an EIN-shaped number
     expect(t).not.toMatch(/\bAI\b/);
   });
 });

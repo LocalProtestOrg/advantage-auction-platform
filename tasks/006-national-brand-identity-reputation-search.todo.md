@@ -16,3 +16,10 @@ Official description: "Advantage.Bid is a nationwide online auction and estate s
 6. Search and reputation monitoring: Google (incl. generated answers), Gemini, ChatGPT, Bing/Copilot, Perplexity. Track: what is Advantage.Bid, nationwide?, legitimate?, seller fees?, MaxSold alternatives, no-seller-fee platforms, sell an entire estate online, host my own auction. Record inaccuracies, cited sources, changes, corrective actions. Content changes do not guarantee changes in third-party answers.
 
 Deliver: prioritized implementation plan for owner approval after the release.
+
+## Confirmed legal entity (owner, 2026-12-10)
+- Current entity: ADVANTAGE.BID LLC, New Jersey LLC formed November 17, 2026 (IRS form: "ADVANTAGE BID LLC", federal filings only). Public brand: Advantage.Bid. No separate registered trade name.
+- History: auction industry experience since 2011 as Advantage Auction Company, Houston, Texas; rebrand to Advantage.Bid announced publicly. Keep the history; never present the 2026 formation date as the start of the company's experience, and never present historical auction results as current Advantage.Bid marketplace statistics.
+- Never publish the EIN, registration or tax certificate numbers, or the owner's personal details.
+- Phase 1 starting inventory: Auction Partner addendum entity line (proposed fix in docs/legal/zero-seller-fees-legal-revisions-draft-2026-12.md); admin-only "AAC" labels (moderation, invoices placeholder "AAC-", seller dashboard comment); code comment in src/lib/tenantContext.js; governing-law choice (Michigan in the Seller Agreement, Texas in the Terms) is a counsel item; Stripe account display name "Advantage Auction Co." (owner checklist in the release report); BD pages, metadata, structured data, social profiles and business listings.
+- Starts immediately after the verified production deployment; coordinate with the SEO and Growth Dashboard initiative.

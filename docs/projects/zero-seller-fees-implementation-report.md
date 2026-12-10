@@ -136,3 +136,19 @@ Both owner-requested items are also in project memory.
 5. Static pages cannot update themselves if the rate ever changes: the guard forces acknowledgement and the public endpoint reports the live state.
 6. Stripe processing cost on individual sales is now an Advantage.Bid expense (about $0.94 on a $22 charge and $5.43 on a $177 charge in testing).
 7. Screenshots (before from production, after from staging, desktop and phone) are in `C:\Projects\zsf-screenshots` (not in the repository, 89 MB).
+
+---
+
+# Final approval addendum (2026-12-10)
+
+## Legal entity
+ADVANTAGE.BID LLC (New Jersey, formed 2026-11-17) is the contracting entity in proposed Seller Agreement v5 (`docs/legal/seller-agreement-v5-proposed.md`) and the Terms operator line; "Advantage Auction Company, LLC d/b/a Advantage.Bid" is retired for new agreements; history since 2011 is kept. Transition, governing law (Michigan / Texas today) and the Auction Partner addendum line are in `docs/legal/zero-seller-fees-legal-revisions-draft-2026-12.md` section 2. No tax or registration numbers are in the repository.
+
+## Agreement activation rehearsal (staging)
+`scripts/staging-agreement-v5-rehearsal.js`: 18/18 PASS. New and existing individual sellers, professional and storefront sellers, version tracking, timestamps, audit, historical agreements intact, Auction Partner addendum untouched, and frozen auction pricing unchanged by acceptance. Production agreement version remains 4.
+
+## Sasha
+Company knowledge now separates 2011 experience, the former Houston business, the 2026 New Jersey LLC and the nationwide marketplace, and forbids tax, registration and personal details. Focused paid validation: company identity 9 scenarios ($0.84) found the voice rule suppressing history; after the fix `general.history` 4/4 PASS ($0.66). Total certification spend about $12.55 of the $12.70 approved. Nine full-run failures reviewed as not material; scheduled in `tasks/009-sasha-accuracy-post-launch.todo.md`. Unit suites: 729/729.
+
+## Changes since the 2026-12-09 validation
+Sasha prompt and knowledge text (company facts), the v5 proposed document and rehearsal script, legal draft, TODO files and this report. No pricing, billing, settlement, payment, webhook or page code changed, so the financial, Connect, dispute and integrity validations stand and were not repeated.
