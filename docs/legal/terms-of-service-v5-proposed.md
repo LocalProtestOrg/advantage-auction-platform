@@ -1,7 +1,6 @@
 # Advantage.Bid Terms of Service - General and Buyers (PROPOSED version 5 source)
 
-PROPOSED, NOT PUBLISHED (final draft 2026-12-10 for counsel review). Would be published as `terms_versions` kind `buyer_terms` version 5 and mirrored to public/terms.html. Changes from version 4: version line; operator entity (opening paragraph and Section 3); seller-fee cross-reference (Section 3); governing law and venue (Section 45, New Jersey / Hudson County); contact block (Section 47). Nothing else changes; buyer fees are unchanged.
-Body = everything below the line.
+PROPOSED, NOT PUBLISHED (revised draft 2026-12-10, legal protection review, for counsel review). This is the public Terms of Service page (`public/terms.html`, last changed November 6, 2026). It is not the acceptance-tracked document: buyers accept the Buyer Terms & Conditions of Sale (`terms_versions` kind `buyer_terms`, version 4 current), which incorporate these Terms by reference. (The earlier header of the version 4 source said it was published as `buyer_terms` version 4; production shows that version 4 is the separate Buyer Terms.) Bracketed text marks an owner or counsel decision still open. Changes from version 4 are listed in the Legal Review Packet.
 
 ---
 
@@ -54,6 +53,8 @@ The fees sellers pay are set out in the Seller Agreement and on Advantage.Bid's 
 Unless expressly stated otherwise, Advantage.Bid is not the owner of the property offered for sale. Property is offered by sellers, consignors, estates, business owners, private individuals, or their representatives.
 
 All purchases are transactions between the buyer and the applicable seller. Advantage.Bid facilitates the transaction but does not guarantee the condition, quality, authenticity, legality, value, safety, marketability, or availability of any item.
+
+Advantage.Bid is a marketplace and technology provider. It is not an insurer, property manager, shipping carrier, moving company, or guarantor of any item or of any seller's performance. Unless Advantage.Bid expressly agrees otherwise in writing, it does not take possession of, store, pack, move or ship items, and it does not own, occupy, manage, supervise or control any seller's premises or any preview, pickup or removal. Its review or approval of a listing is not an authentication, appraisal, inspection or certification of any item, and catalog information prepared with Smart Catalog Tools is reviewed and approved by the seller, who is responsible for it.
 
 ---
 
@@ -331,7 +332,7 @@ You may be responsible for chargeback fees, collection costs, attorney fees, cou
 
 ## 20. Pickup and Removal
 
-Unless expressly stated otherwise, shipping is not offered.
+Unless the listing expressly offers shipping under Section 23, shipping is not offered. Auctions by individual sellers are always local pickup only.
 
 You are solely responsible for pickup, removal, loading, packing, tools, equipment, labor, transportation, and all related costs.
 
@@ -359,11 +360,11 @@ Pickup locations may include private homes, estates, storage facilities, warehou
 
 Hazards may include stairs, uneven surfaces, low lighting, heavy objects, sharp objects, dust, mold, insects, animals, weather, traffic, limited access, or other unsafe conditions.
 
-You enter pickup locations at your own risk.
+Pickup locations are controlled by the seller, not by Advantage.Bid. Advantage.Bid does not own, occupy, manage, supervise, inspect or control any pickup location, preview or removal, and its scheduling, messaging and pickup-coordination tools do not change that. The seller is responsible for the condition and safety of the location and for managing access to it. You are responsible for your own conduct and safety and for your equipment, labor, movers, guests, representatives and transportation, and you enter pickup locations at your own risk, to the extent the law allows.
 
 Do not bring pets, young children, or vulnerable individuals to pickup locations.
 
-Advantage.Bid may refuse access to anyone who creates a safety concern or violates instructions.
+The seller may refuse access to anyone who creates a safety concern or violates instructions, and Advantage.Bid or the seller may decline to complete a pickup in that case.
 
 ---
 
@@ -383,11 +384,13 @@ You remain responsible for any unpaid invoice amounts, fees, storage costs, disp
 
 ## 23. Shipping
 
-Shipping is only available if expressly offered in the auction or lot description.
+Auctions by individual sellers are local pickup only and never offer shipping. Shipping is available for an auction purchase only when the auction or lot listing expressly offers it and the seller is a professional auction house or estate sale company that Advantage.Bid has verified and approved for shipping.
 
-If shipping is offered, all shipping, handling, packing, insurance, carrier, and related costs are the buyer’s responsibility unless otherwise stated.
+When shipping is offered, the seller is responsible for packing, choosing the carrier, insuring the shipment as appropriate, shipping the correct item, tracking, and resolving problems the seller causes, including the cost of returning an item that the seller misdescribed or shipped in error. Shipping and handling charges are shown before you bid or buy and are the buyer's responsibility unless otherwise stated.
 
-Advantage.Bid is not responsible for carrier delays, shipping damage, lost packages, packing issues, or delivery problems unless expressly required by law.
+Advantage.Bid is not a carrier, fulfillment provider or insurer and does not guarantee delivery. Advantage.Bid is not responsible for carrier delays, shipping damage, lost or stolen packages, packing issues, or delivery problems, except to the extent Advantage.Bid caused them or the law requires otherwise. Responsibility follows the cause: the seller, the buyer, the carrier, an insurer or a fulfillment provider, under the listing, these Terms and applicable law.
+
+Fixed-price storefront purchases follow Part B of the Buyer Terms & Conditions of Sale and the seller's published store policies.
 
 ---
 
@@ -413,7 +416,7 @@ Refund requests must be made promptly and within the time period stated in the a
 
 Advantage.Bid may require return of the item in the same condition before issuing any refund.
 
-Processing fees may apply.
+Processing fees may apply only as stated in Schedule A. [OWNER AND COUNSEL DECISION: no processing fee applies to a refund caused by the seller's misrepresentation or by an error of Advantage.Bid.] Nothing in this Section limits any right you have under applicable law that cannot be waived.
 
 ---
 
@@ -561,19 +564,25 @@ ADVANTAGE.BID DOES NOT GUARANTEE THAT THE PLATFORM WILL BE ERROR-FREE, UNINTERRU
 
 YOU ACKNOWLEDGE THAT AUCTION PARTICIPATION INVOLVES RISK AND THAT YOU ARE RESPONSIBLE FOR YOUR OWN DUE DILIGENCE.
 
+ADVANTAGE.BID DOES NOT PROVIDE INSURANCE FOR ITEMS, SHIPMENTS, PICKUP LOCATIONS OR PERSONS AT THEM.
+
+Nothing in these Terms limits any right you have under applicable law, including consumer protection law, that cannot be waived or limited by agreement.
+
 ---
 
 ## 39. Limitation of Liability
 
 TO THE MAXIMUM EXTENT PERMITTED BY LAW, ADVANTAGE.BID SHALL NOT BE LIABLE FOR INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, EXEMPLARY, OR PUNITIVE DAMAGES, INCLUDING LOST PROFITS, LOST OPPORTUNITIES, LOSS OF GOODWILL, BUSINESS INTERRUPTION, DATA LOSS, REPUTATIONAL HARM, OR DAMAGES ARISING FROM USE OF OR INABILITY TO USE THE PLATFORM.
 
-TO THE MAXIMUM EXTENT PERMITTED BY LAW, ADVANTAGE.BID’S TOTAL LIABILITY FOR ANY CLAIM ARISING OUT OF OR RELATED TO THE PLATFORM, AN AUCTION, A LOT, A PURCHASE, OR THESE TERMS SHALL NOT EXCEED THE AMOUNT PAID BY YOU TO ADVANTAGE.BID FOR THE SPECIFIC ITEM GIVING RISE TO THE CLAIM.
+TO THE MAXIMUM EXTENT PERMITTED BY LAW, ADVANTAGE.BID’S TOTAL LIABILITY FOR ANY CLAIM ARISING OUT OF OR RELATED TO THE PLATFORM, AN AUCTION, A LOT, A PURCHASE, OR THESE TERMS SHALL NOT EXCEED THE GREATER OF (A) THE COMPENSATION ADVANTAGE.BID ACTUALLY RETAINED FOR THE SPECIFIC ITEM GIVING RISE TO THE CLAIM, AFTER REFUNDS (SUCH AS THE BUYER’S PREMIUM ON AN AUCTION OF AN INDIVIDUAL SELLER), AND (B) [OWNER DECISION: ONE HUNDRED DOLLARS ($100)].
+
+THIS SECTION DOES NOT LIMIT ANY REFUND OF THE PURCHASE PRICE THAT THESE TERMS, THE BUYER TERMS & CONDITIONS OF SALE OR APPLICABLE LAW REQUIRE, ADVANTAGE.BID’S LIABILITY FOR ITS OWN FRAUD, GROSS NEGLIGENCE OR WILLFUL MISCONDUCT, OR ANY LIABILITY THAT CANNOT BE LIMITED BY LAW.
 
 ---
 
 ## 40. Indemnification
 
-You agree to defend, indemnify, and hold harmless Advantage.Bid, its owners, officers, directors, employees, contractors, agents, affiliates, successors, assigns, sellers, and representatives from and against any claims, damages, losses, liabilities, costs, expenses, attorney fees, and court costs arising out of or relating to:
+You agree to defend, indemnify, and hold harmless ADVANTAGE.BID LLC (Advantage.Bid), its owners, members, managers, officers, directors, employees, contractors, agents, affiliates, successors, assigns, sellers, and representatives from and against any claims, damages, losses, liabilities, costs, expenses, attorney fees, and court costs arising out of or relating to:
 
 1. Your use of the Platform;
 2. Your bids or purchases;
@@ -584,7 +593,10 @@ You agree to defend, indemnify, and hold harmless Advantage.Bid, its owners, off
 7. Your injury to yourself or others;
 8. Your transportation, resale, use, or possession of purchased items;
 9. Your chargebacks or payment disputes;
-10. Your violation of another party’s rights.
+10. Your violation of another party’s rights;
+11. The conduct of your movers, helpers, guests, carriers or other representatives.
+
+This Section applies to the extent permitted by law and does not require you to indemnify anyone for a loss caused by that person’s own negligence or willful misconduct. It survives the closing of your account and the completion of any auction or purchase.
 
 ---
 
@@ -661,7 +673,7 @@ Unless otherwise stated in the applicable auction terms, invoice, or lot descrip
 | Fee Type | Description | Amount |
 | --- | --- | --- |
 | Buyer’s Premium | Added to the winning bid | As disclosed on the auction page |
-| Processing Fee | Fee for approved refund, failed pickup, administrative processing, or account issue | $20 or 30% of the winning bid, whichever is greater, up to the winning bid amount |
+| Processing Fee | Fee for approved refund, failed pickup, administrative processing, or account issue [OWNER AND COUNSEL DECISION: see the Legal Review Packet; never charged on a refund caused by the seller or by Advantage.Bid] | $20 or 30% of the winning bid, whichever is greater, up to the winning bid amount |
 | Alternative Pickup Fee | Fee if an alternative pickup is approved | $20 per change, or as otherwise disclosed |
 | Failed Payment Fee | Fee for failed, declined, reversed, or invalid payment | Actual cost plus administrative fee, where permitted by law |
 | Chargeback Fee | Fee for improper chargeback or payment dispute | Actual processor/bank fee plus collection costs |
