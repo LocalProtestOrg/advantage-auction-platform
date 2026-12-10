@@ -19,7 +19,7 @@ Deliver: prioritized implementation plan for owner approval after the release.
 
 ## Confirmed legal entity (owner, 2026-12-10)
 - Current entity: ADVANTAGE.BID LLC, New Jersey LLC formed November 17, 2026 (IRS form: "ADVANTAGE BID LLC", federal filings only). Public brand: Advantage.Bid. No separate registered trade name.
-- History: auction industry experience since 2011 as Advantage Auction Company, Houston, Texas; rebrand to Advantage.Bid announced publicly. Keep the history; never present the 2026 formation date as the start of the company's experience, and never present historical auction results as current Advantage.Bid marketplace statistics.
+- History (corrected 2026-12-10): auction industry experience since 2006; Advantage Auction Company established in Houston, Texas, in 2011; rebrand to Advantage.Bid announced publicly. Keep the history; never present 2011 or 2026 as the start of the company's experience, and never present historical auction results as current Advantage.Bid marketplace statistics.
 - Never publish the EIN, registration or tax certificate numbers, or the owner's personal details.
 - Phase 1 starting inventory: Auction Partner addendum entity line (proposed fix in docs/legal/zero-seller-fees-legal-revisions-draft-2026-12.md); admin-only "AAC" labels (moderation, invoices placeholder "AAC-", seller dashboard comment); code comment in src/lib/tenantContext.js; governing-law choice (Michigan in the Seller Agreement, Texas in the Terms) is a counsel item; Stripe account display name "Advantage Auction Co." (owner checklist in the release report); BD pages, metadata, structured data, social profiles and business listings.
 - Starts immediately after the verified production deployment; coordinate with the SEO and Growth Dashboard initiative.
@@ -27,6 +27,11 @@ Deliver: prioritized implementation plan for owner approval after the release.
 ## Requirement added 2026-12-10 (owner): machine-readable company information audit
 Audit llms.txt and llms-full.txt (if present), robots.txt, XML sitemaps, Organization structured data, metadata, canonical URLs, About Us content, business directory listings, social profiles, historical rebranding announcements, existing company descriptions and search indexing, across www.advantage.bid, bid.advantage.bid and any other Advantage.Bid-controlled domain or subdomain. Determine with evidence whether outdated descriptions, geographic references, pricing or the former name could be contributing to incorrect search or generated search answers (do not assume llms.txt is the cause; document what is found and where). Then make the public record consistent:
 - Current identity: Advantage.Bid, operated by ADVANTAGE.BID LLC, a New Jersey limited liability company.
-- Auction industry experience since 2011; former business Advantage Auction Company, Houston (history kept, never erased).
+- Auction industry experience since 2006; Advantage Auction Company established in Houston in 2011 (history kept, never erased).
 - Current model: nationwide online auction and estate sale marketplace serving individuals, families and professional sellers throughout the United States; never characterized as a regional Houston auction company.
 High priority immediately after the verified production deployment; does not delay the release.
+
+## PERMANENT company history and brand separation rule (owner, 2026-12-10)
+Three distinct milestones, never conflated: auction industry experience since **2006**; Advantage Auction Company established **2011** (Houston); ADVANTAGE.BID LLC formed in New Jersey on **November 17, 2026**.
+Approved public wording: "With auction industry experience dating back to 2006."
+Never identify or reference any previous or current employer, other auction house or affiliated business when describing Advantage.Bid's professional experience. Applies to public communications, Sasha, website content, metadata, structured data, llms.txt, press releases, advertising, social media and marketing materials. The phase 1 audit must find and correct any "since 2011" experience claim and any such third-party reference.

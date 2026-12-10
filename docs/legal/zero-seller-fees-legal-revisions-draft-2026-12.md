@@ -10,7 +10,7 @@ Zero Seller Fees is the ongoing pricing for eligible individual sellers hosting 
 ## 2. Company identity (owner confirmed 2026-12-10)
 - **Current contracting entity:** ADVANTAGE.BID LLC, a New Jersey limited liability company, formed November 17, 2026. Public brand: Advantage.Bid. No separate trade name is registered. The IRS notice shows "ADVANTAGE BID LLC" (no period); use that exact form only on federal tax filings and forms (for example 1099s), not in the agreements.
 - **Retired for new agreements:** "Advantage Auction Company, LLC d/b/a Advantage.Bid" and the short form "AAC".
-- **History (kept, not erased):** auction industry experience since 2011; former business Advantage Auction Company, Houston, Texas; rebrand to Advantage.Bid publicly announced. The 2026 formation date of the LLC is not the start of the company's experience, and the two are never conflated.
+- **History (kept, not erased):** auction industry experience since 2006; Advantage Auction Company established in Houston, Texas, in 2011; rebrand to Advantage.Bid publicly announced. Neither 2011 nor the 2026 formation date of the LLC is the start of the company's experience, and the two are never conflated.
 - **Not in any public page, source file, log or this repository:** the EIN, registration numbers, tax certificate numbers, or the owner's personal details.
 
 ### Contracting entity transition (for counsel)

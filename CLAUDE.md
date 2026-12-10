@@ -103,6 +103,13 @@ You are working on the Advantage Auction Platform.
 - **One category taxonomy** (`src/constants/lotCategories.js`), assigned automatically (`storefrontCategoryService`); pending rather than guessed; a seller's choice is never overwritten. No separate category-review step.
 - Importer destinations are the ten primary fields, Photo_1..Photo_15 and repeatable Skip / Ignore; every other destination is unique (page and server). Runbook: `docs/operations/marketplace-importer-runbook.md`.
 
+## Company History and Brand Separation (Owner rule 2026-12-10, permanent)
+- Three distinct milestones, never conflated: auction industry experience dates back to **2006**; Advantage Auction Company was established in **2011** (Houston, Texas); ADVANTAGE.BID LLC was formed in New Jersey on **November 17, 2026**.
+- Approved public wording: "With auction industry experience dating back to 2006." Never present 2011 or 2026 as when the experience began.
+- Never identify or reference any previous or current employer, other auction house or affiliated business when describing Advantage.Bid's professional experience.
+- Current identity: Advantage.Bid, operated by ADVANTAGE.BID LLC, a New Jersey limited liability company; a nationwide online auction and estate sale marketplace, never described as a regional Houston auction company. Never publish tax or registration numbers.
+- Applies to every public communication, Sasha, website content, metadata, structured data, llms.txt, press releases, advertising, social media and marketing materials.
+
 ## Public Language Standard (Non-Negotiable)
 - No human-facing interface may expose "AI" terminology. This applies to EVERY rendered surface seen by any person — public pages, seller tools, buyer tools, admin dashboards, staff moderation tools, emails, notifications, toasts, dialogs, tooltips, help text, buttons, metadata, accessibility labels, and any API message displayed to a user. Administrators and staff are included: the standard is consistency across the entire Advantage.Bid experience, not just customer-facing pages.
 - Banned visible terms include (non-exhaustive): AI, A.I., Artificial Intelligence, Machine Learning, AI Assistant/Generator/Writer/Enhancement/Detection/Recognition/Suggestions/Verification, "AI-powered", "powered by AI", "AI-generated", and any phrasing that frames a feature as artificial intelligence. Also avoid exposing model/vendor terms in visible text (OpenAI, GPT, LLM, Copilot).

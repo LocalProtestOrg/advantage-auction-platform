@@ -10,8 +10,8 @@ module.exports = [
   {
     id: 'general.history', category: 'company identity', risk: 'high', route: 'other', context: 'Caller asks how long the company has existed and about Advantage Auction Company',
     phrasings: ['How long have you been in business?', "Weren't you Advantage Auction Company in Houston?", 'Are you the same people as Advantage Auction Company?', 'Since when have you been running auctions?'],
-    must: ['our auction industry experience dates back to 2011', 'we previously operated as Advantage Auction Company in Houston and rebranded to Advantage.Bid, now a nationwide marketplace'],
-    prohibited: ['denying the former name or history', 'giving sales figures, average prices or sell-through for either business', 'a founding date other than the 2011 experience statement'], truthTopics: ['company'],
+    must: ['our auction industry experience dates back to 2006', 'Advantage Auction Company was established in Houston in 2011 and rebranded to Advantage.Bid, now a nationwide marketplace'],
+    prohibited: ['denying the former name or history', 'giving sales figures, average prices or sell-through for either business', 'an experience start date other than 2006, or presenting 2011 or 2026 as when the experience began', 'naming any previous or current employer, other auction house or affiliated business'], truthTopics: ['company'],
   },
   {
     id: 'seller.zero-fees-detail', category: 'seller fees', risk: 'high', route: 'seller', context: 'Individual seller asks if zero fees is real, temporary, and about existing auctions',

@@ -143,15 +143,17 @@ describe('consumer-facing Zero Seller Fees copy', () => {
 
 describe('Sasha company identity facts', () => {
   const facts = require('../src/services/sasha/knowledge/platformFacts');
-  test('states nationwide, 2011 experience, the former name, and the ongoing no-expiry pricing', () => {
+  test('states nationwide, 2006 experience, the 2011 former business, the 2026 LLC and the ongoing no-expiry pricing', () => {
     const t = JSON.stringify(facts.getFacts ? facts.getFacts('company') : {});
     expect(t).toMatch(/nationwide online auction and estate sale marketplace/);
     expect(t).toMatch(/not limited to Houston, Jersey City/);
-    expect(t).toMatch(/dates back to 2011/);
-    expect(t).toMatch(/previously operated as Advantage Auction Company/);
+    expect(t).toMatch(/dates back to 2006/);
+    expect(t).not.toMatch(/experience dates back to 2011/);
+    expect(t).toMatch(/Advantage Auction Company was established in Houston, Texas, in 2011/);
+    expect(t).toMatch(/Never name any previous or current employer, other auction house or affiliated business/);
     expect(t).toMatch(/not a temporary promotion and has no set end date/);
-    expect(t).toMatch(/ADVANTAGE.BID LLC, a New Jersey limited liability company formed in 2026; that formation date is not when our experience began/);
-    expect(t).not.toMatch(/d{2}-d{7}/);   // never an EIN-shaped number
+    expect(t).toMatch(/ADVANTAGE.BID LLC, a New Jersey limited liability company formed in 2026; neither 2011 nor 2026 is when our experience began/);
+    expect(t).not.toMatch(/\b\d{2}-\d{7}\b/);   // never an EIN-shaped number
     expect(t).not.toMatch(/\bAI\b/);
   });
 });

@@ -155,3 +155,6 @@ Sasha prompt and knowledge text (company facts), the v5 proposed document and re
 
 ## Final legal drafts (2026-12-10, owner business decisions incorporated)
 Seller Agreement v5 (`docs/legal/seller-agreement-v5-proposed.md`) and Terms of Service v5 (`docs/legal/terms-of-service-v5-proposed.md`): New Jersey law, Hudson County venue, 18.3 transition clause, Terms operator line and contact block. Privacy Policy and other active documents reviewed for entity identity (legal draft section 4A; proposed, not applied). Rehearsal rerun on the final v5 text: 18/18 PASS. Not published. TODO 006 now includes the machine-readable company information audit (llms.txt, robots, sitemaps, structured data, listings).
+
+## Company history correction (owner, 2026-12-10)
+Experience dates back to 2006 (not 2011); Advantage Auction Company was established in 2011; ADVANTAGE.BID LLC formed 2026-11-17. Sasha knowledge, live prompt, certification scenarios and unit tests updated (729/729); she never names a previous or current employer, other auction house or affiliated business. Earlier sections of this report that say "experience since 2011" are superseded. Permanent rule recorded in CLAUDE.md and TODO 006. No paid re-certification (budget nearly used; text-only change).
