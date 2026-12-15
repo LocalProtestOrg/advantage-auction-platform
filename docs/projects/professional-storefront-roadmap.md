@@ -675,6 +675,8 @@ work; **P2** = approved, later. Acceptance criteria are summarised here; full cr
 | 34 | Admin Member Detail follow-ups (built 2026-10-28 without them; no migration) | P2 | roadmap only | (a) a reviewed Professional → Individual / Seller → Buyer change (storefront, fee and auction consequences); (b) separate first/last name fields (today one full name); (c) notice to the old address when an admin changes a sign-in email; (d) index `audit_log (entity_type, entity_id)` if member history becomes slow | `/admin/member.html` |
 | 35 | Bulk inventory import with photographs; inventory workspace; "paused" status | P1 | built 2026-10-28 on `feat/storefront-bulk-import` (not deployed; needs migration 207 first) | CSV/.xlsx import as drafts with preview, column mapping, row-level fixes, SKU duplicate skip, chunked retry-safe import and history; photos by SKU filename / SKU folder / ZIP; bulk publish/pause/draft/remove/category; Advantage.Bid + widget visibility per item. Follow-ups: multi-quantity items (row 36, §14; today one item per row, quantity 1); updating existing items from a spreadsheet (today existing SKUs are skipped, never changed); .xlsx template download (CSV today); photo URLs in the spreadsheet (not supported: photos are uploaded, never fetched) | `/seller-inventory.html`, `scripts/prod-migrate-207.js` |
 | 36 | Multi-quantity inventory: several identical units under one fixed-price listing | P0: REQUIRED before storefront checkout is enabled (owner decision 2026-10-28) | roadmap only; next after bulk import is deployed and tested | see §14 | §14 |
+| 37 | Railway promotional video integration (Videos #6/#7/#8) | P2 | PARTLY BUILT (2026-12-15): reusable player + Video #8 on become-professional-seller.html implemented on `feat/auth-pages-video`, pending final verification and deployment. REMAINING placements not authorized (owner: no other Railway pages yet) | shared native player (no autoplay, no third-party code); R2-hosted files only; none stored in the repository; the sign-in/enrolment form stays first on mobile | §15 |
+| 38 | Permanent branded production video URL (replace the r2.dev test URL) | P2 (before substantial paid-advertising traffic) | OPEN; r2.dev acceptable for initial testing; needs owner approval for any DNS change or purchase | embeds switch by base URL only; existing Brilliant Directors and Railway DNS undisturbed | §15 |
 
 ## 12. TODO — Sold presentation and Past Merchandise (owner requirements 2026-10-26, permanent)
 
@@ -998,3 +1000,33 @@ multi-quantity items"); the Inventory & Import page states "Quantity is 1 per ro
   tested BEFORE fixed-price storefront checkout is enabled. Rationale: Checkout is off and production has no
   real storefront orders, so changing the claim logic now costs least; enabling checkout first would launch the
   one-unit claim and then rewrite it.
+
+
+## 15. TODO — Promotional video hosting follow-ups (owner requirements 2026-12-15; ROADMAP ONLY)
+
+Independent of the auction platform release. Videos are hosted on Cloudflare R2 (free tier), bucket `advantage-media`, public test
+address `https://pub-14a89da598884badb2b79a586b3cd57e.r2.dev`. Object keys: `marketing/website/<slug>/v1/{video.mp4,poster.jpg}`
+(slugs `welcome`, `better-way-to-sell`, `grow-your-business`). The owner installs the Brilliant Directors embeds personally.
+
+### 15.1 Railway video integration (P2)
+- **Implemented 2026-12-15 on branch `feat/auth-pages-video` (pending final verification and deployment; not merged):**
+  - the reusable player `public/widgets/shared/video-player.{js,css}` (native `<video controls playsinline preload="none">`, a
+    centred play button with a separate "Discover the Advantage" label, no autoplay, no third-party code); and
+  - Video #8 (Grow Your Business) beside the sign-in on `public/become-professional-seller.html` (sign-in first, video second on mobile).
+- **Remaining placements (future, not authorized):** `public/start-selling.html` (#6), `public/index.html` (#6, under the hero and
+  Zero Seller Fees banner), `public/professional-sellers.html`, `public/pro.html` and `public/sell-online.html` (#8). Reuse the
+  shared player; never copy video files into the repository or serve them from the application server; needs explicit owner
+  approval before each Railway page change or deploy.
+- The approved player on the Brilliant Directors Start Selling page is the visual reference for every video player.
+
+### 15.2 Permanent production video URL (P2; needs approval)
+- The r2.dev address is for testing (rate-limited, not intended for production). It stays acceptable for initial testing, but a
+  supported production URL should be established before substantial paid-advertising traffic.
+- advantage.bid DNS is managed in Brilliant Directors (`ns1/ns2.directorysecure.com`); `bid.` is a CNAME to Railway;
+  `video.advantage.bid` does not exist. R2 custom domains need the domain's DNS on Cloudflare, so do not move advantage.bid.
+- Options: (A) keep r2.dev for low traffic; (B) a separate inexpensive domain on Cloudflare (paid; approval required);
+  moving to a branded address means changing only the base URL in the embeds, because keys are versioned (`v1`).
+- No DNS change, domain transfer or purchase without explicit owner approval.
+
+### 15.3 Spending alerts (open administrative task)
+- Confirm and set the Cloudflare usage/billing notifications for R2 (owner reviews what the dashboard offers). Remains open.

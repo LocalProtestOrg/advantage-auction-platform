@@ -99,6 +99,9 @@
     '^/claim-listing', '^/authorize-event-promotion', '^/org/',
     '^/auction\.html',                     // private member auction page (htmlAuthGate MEMBER_PAGES)
     '^/forgot-password', '^/reset-password', // account security
+    // Authentication pages (permanent design standard, owner 2026-12-15): a dedicated sign-in, registration,
+    // recovery or verification page is clean and distraction-free. Neither the strip nor the modal appears there.
+    '^/become-', '^/sign-in', '^/sign-up', '^/create-account', '^/verify',
     '^/data-deletion', '^/pricing-agreement',
     '^/terms', '^/privacy', '^/buyer-terms', // legal reading, not a marketing moment
     '^/appraiser-welcome', '^/estate-sale-welcome',  // post-conversion seller context
@@ -705,6 +708,8 @@
   function boot() {
     if (root['__advLocalAlertsBooted']) return;
     root['__advLocalAlertsBooted'] = true;
+    // A suppressed page (authentication, money, admin...) gets nothing: no strip, no listeners, no engagement timer.
+    if (isSuppressedPath()) return;
     try {
       mountStrip();
       armTriggers();

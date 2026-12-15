@@ -103,6 +103,12 @@ You are working on the Advantage Auction Platform.
 - **One category taxonomy** (`src/constants/lotCategories.js`), assigned automatically (`storefrontCategoryService`); pending rather than guessed; a seller's choice is never overwritten. No separate category-review step.
 - Importer destinations are the ten primary fields, Photo_1..Photo_15 and repeatable Skip / Ignore; every other destination is unique (page and server). Runbook: `docs/operations/marketplace-importer-runbook.md`.
 
+## Authentication Page Design Standard (Owner decision 2026-12-15 — permanent)
+- Dedicated authentication pages (login, registration, account creation, password recovery, password reset, account verification) are clean, focused and distraction-free.
+- The newsletter signup strip and marketing popups ("Never Miss a Sale Near You Again!", `public/widgets/shared/local-alerts.js`) must not appear on them. Do not include that script on such a page; its `SUPPRESSED_PATHS` list also covers them (it is the same script Brilliant Directors embeds), and a suppressed page initialises nothing.
+- Supporting content such as an introductory video is allowed when the authentication form stays the primary focus and comes first on mobile (use the shared `public/widgets/shared/video-player.{js,css}`).
+- A new authentication page must be added to `tests/auth-pages-design-standard.test.js`. Details: `docs/architecture/authentication-page-design-standard.md`.
+
 ## Public Language Standard (Non-Negotiable)
 - No human-facing interface may expose "AI" terminology. This applies to EVERY rendered surface seen by any person — public pages, seller tools, buyer tools, admin dashboards, staff moderation tools, emails, notifications, toasts, dialogs, tooltips, help text, buttons, metadata, accessibility labels, and any API message displayed to a user. Administrators and staff are included: the standard is consistency across the entire Advantage.Bid experience, not just customer-facing pages.
 - Banned visible terms include (non-exhaustive): AI, A.I., Artificial Intelligence, Machine Learning, AI Assistant/Generator/Writer/Enhancement/Detection/Recognition/Suggestions/Verification, "AI-powered", "powered by AI", "AI-generated", and any phrasing that frames a feature as artificial intelligence. Also avoid exposing model/vendor terms in visible text (OpenAI, GPT, LLM, Copilot).
