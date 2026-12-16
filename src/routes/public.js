@@ -1590,6 +1590,16 @@ router.get('/config/widgets/:slug', async (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// Individual-seller pricing (read-only, public). Lets widgets and the marketing site confirm whether the Zero Seller Fees
+// claims are currently true. The processing rate is frozen per auction at publish; this is the rate NEW auctions get.
+router.get('/pricing/individual-seller', async (_req, res) => {
+  try {
+    const bps = await require('../services/pricingConfigService').currentIndividualProcessingBps();
+    res.set('Cache-Control', 'public, max-age=60');
+    return res.json({ success: true, data: { zero_seller_fees: bps === 0, processing_fee_bps: bps, platform_fee_bps: 0, listing_fee_cents: 0, buyer_premium_bps: require('../services/billingTermsService').DEFAULT_BUYER_PREMIUM_BPS } });
+  } catch (_e) { return res.status(500).json({ success: false, message: 'Pricing is unavailable right now.' }); }
+});
+
 module.exports = router;
 // Exported for regression tests (pure query-contract helpers).
 module.exports.resolveFeedType = resolveFeedType;

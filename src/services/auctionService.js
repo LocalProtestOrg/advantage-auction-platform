@@ -904,7 +904,8 @@ async function publishAuction(auctionId, actorId = null, options = {}) {
             sitewideDefaultBps: await pricingConfig.currentProPlatformBps(),
           })
         : 0;
-      const processingBps = await pricingConfig.currentProcessingBps();
+      // Individual sellers: Zero Seller Fees (0 by default, Super Admin editable). Professionals: unchanged.
+      const processingBps = isPro ? await pricingConfig.currentProcessingBps() : await pricingConfig.currentIndividualProcessingBps();
       // Processing basis: an Auction Partner auction at a 0% platform fee passes the ACTUAL Stripe fee through
       // (Owner policy 2026-10-05). Everyone else keeps the frozen policy rate of hammer (unchanged).
       const actualProcessingBasis = isPro && partnerArrangement && platformBps === 0;

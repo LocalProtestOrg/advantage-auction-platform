@@ -1,0 +1,5 @@
+# 008: Test gate reliability (maintenance, does not block releases)
+
+Findings 2026-12-09/10: the full `npm run gate` jest run fails a different set of browser suites each time under parallel load (30 s `networkidle` and waitForFunction timeouts); the same suites pass when run alone and sequentially. `tests/buyerLifecycleSalesNearYou.test.js` fails on untouched main in Windows checkouts because it matches `\n` in a CRLF migration file. An earlier `estate-sale-promotion-disabled` failure was a temp-file race on `public/widgets/__at_widget.html`. `npm run gate` stops at the first jest failure, so the integrity step needs its own run.
+
+To do: limit parallelism for browser suites (separate jest project, maxWorkers low); give each browser suite its own temp files and port; stop waiting on `networkidle` for external fonts (stub or block external hosts in tests); normalise line endings in the migration text test (or add `.gitattributes` eol=lf for migrations); run the integrity step even when jest fails. Do not disable tests or weaken assertions.
