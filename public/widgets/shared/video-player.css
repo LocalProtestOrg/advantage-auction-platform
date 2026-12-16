@@ -1,0 +1,20 @@
+/* Advantage.Bid standard video player (shared component).
+   Markup is built by video-player.js from <div data-adv-video ...>. Native <video controls>, no third-party code.
+   Visual reference: the approved player on the Brilliant Directors Start Selling page. */
+.advvp{position:relative;overflow:hidden;max-width:960px;margin:0 auto;aspect-ratio:16/9;border-radius:15px;background:#000}
+.advvp-video{display:block;width:100%;height:100%;border-radius:15px;background:#000}
+.advvp-overlay{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;border:0;background:transparent;color:#fff;cursor:pointer;pointer-events:none;text-align:center;font-family:inherit}
+.advvp-overlay[hidden]{display:none}
+.advvp-icon{display:flex;align-items:center;justify-content:center;width:90px;height:90px;border-radius:999px;background:rgba(41,41,41,.78);box-shadow:0 8px 24px rgba(0,0,0,.2);pointer-events:auto;cursor:pointer;transition:transform .2s ease,background-color .2s ease,box-shadow .2s ease}
+.advvp-icon:before{content:"";display:block;width:0;height:0;margin-left:6px;border-top:14px solid transparent;border-bottom:14px solid transparent;border-left:22px solid #fff}
+.advvp-label{display:block;padding:8px 14px;border-radius:999px;background:rgba(41,41,41,.72);color:#fff;font-size:16px;font-weight:700;letter-spacing:.04em;line-height:1.2;white-space:nowrap;pointer-events:none}
+.advvp-overlay:hover .advvp-icon,.advvp-overlay:focus-visible .advvp-icon,.advvp:hover .advvp-icon{background:rgba(41,41,41,.92);box-shadow:0 12px 30px rgba(0,0,0,.3);transform:scale(1.05)}
+.advvp-overlay:focus-visible{outline:2px solid #fff;outline-offset:-8px}
+.advvp-error{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;padding:10px 14px;border-radius:10px;background:rgba(41,41,41,.9);color:#fff;font-size:14px;line-height:1.4;text-align:center}
+@media(max-width:600px){
+  .advvp-overlay{gap:8px;padding:12px}
+  .advvp-icon{width:64px;height:64px}
+  .advvp-icon:before{margin-left:4px;border-top:10px solid transparent;border-bottom:10px solid transparent;border-left:16px solid #fff}
+  .advvp-label{padding:6px 11px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.advvp-icon{transition:none}}
