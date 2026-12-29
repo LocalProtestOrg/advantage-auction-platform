@@ -108,6 +108,9 @@ async function ga4Property(propertyId, range, { env = process.env, fetchFn = fet
   const geo = await run(['country', 'region'], ['activeUsers', 'sessions'], { limit: 20, orderMetric: 'activeUsers' });
   const devices = await run(['deviceCategory'], ['activeUsers', 'sessions'], { limit: 5, orderMetric: 'sessions' });
   const events = await run(['eventName'], ['eventCount'], { limit: 25, orderMetric: 'eventCount' });
+  // One property can serve both sites (the Advantage.Bid property does). The host name splits it by domain. A person who visits both
+  // sites is counted once in the property totals but once per host here, so per-host users are not added together.
+  const hosts = await run(['hostName'], ['sessions', 'activeUsers', 'screenPageViews', 'engagementRate'], { limit: 10, orderMetric: 'sessions' });
   const referrals = sources.filter((r) => r.dims[1] === 'referral');
   const ai = sources.map((r) => ({ source: r.dims[0], referrer: aiReferral(r.dims[0]), sessions: r.vals[0] })).filter((x) => x.referrer).map(({ source, sessions }) => ({ source, sessions }));
   return {
@@ -119,6 +122,7 @@ async function ga4Property(propertyId, range, { env = process.env, fetchFn = fet
     landing_pages: landing.map((r) => ({ page: r.dims[0], sessions: r.vals[0], users: r.vals[1], engagement_rate: r.vals[2] })),
     geography: geo.map((r) => ({ country: r.dims[0], region: r.dims[1], users: r.vals[0], sessions: r.vals[1] })),
     devices: devices.map((r) => ({ device: r.dims[0], users: r.vals[0], sessions: r.vals[1] })),
+    by_host: hosts.map((r) => ({ host: r.dims[0], sessions: r.vals[0], users: r.vals[1], page_views: r.vals[2], engagement_rate: r.vals[3] })),
     conversion_events: events.map((r) => ({ event: r.dims[0], count: r.vals[0] })),
     ai_search_referrals: ai,
   };
