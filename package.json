@@ -15,6 +15,7 @@
     "test:release": "playwright test e2e/governance-regression.spec.js --project=chromium",
     "integrity": "node scripts/marketplace-integrity.js",
     "integrity:db": "node scripts/marketplace-integrity.js --db-only",
+    "test:command-center": "jest tests/command-center.test.js --forceExit && node tests/commandCenter/db-check.mjs",
     "gate": "jest --testPathPatterns=tests/ --forceExit && node scripts/marketplace-integrity.js --strict",
     "certify:sasha-phone": "node certification/sasha-phone/run.js"
   },

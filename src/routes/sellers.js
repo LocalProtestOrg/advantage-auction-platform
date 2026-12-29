@@ -174,6 +174,8 @@ router.post('/enroll', auth, async (req, res, next) => {
     // different landing pages and different economics, so the conversion has to say which one it
     // was. Carried on subject_type rather than as a second conversion key, so the seller is counted
     // exactly once.
+    // Owner alert (Command Center): a new seller account exists. After COMMIT, best-effort, never awaited.
+    if (!existing) require('../services/commandCenter/sellerRegistrationAlertService').notifyAfterCommit({ sellerProfileId, trigger: 'registered' });
     if (!existing) attributionStitch(req);
     if (!existing) require('../services/conversionService').emit('seller_registered', { ...require('../services/conversionService').ctxFromReq(req), userId: req.user.id, visitorId: visitorIdFrom(req), subjectType: isProfessional(sellerType) ? 'professional_seller_profile' : 'individual_seller_profile', subjectId: sellerProfileId });
     return res.status(existing ? 200 : 201).json({
@@ -332,7 +334,11 @@ router.post('/apply-professional', auth, async (req, res, next) => {
 
     sellerWelcomeEmails.deliverSoon(welcomeId, res);   // one attempt once the response is sent; the sender retries a temporary failure
 
-    if (!existing) attributionStitch(req);
+    // Owner alert (Command Center): a new seller account, or an existing account that just became a Professional Seller. After COMMIT, never awaited.
+    if (!existing || becameProfessional) require('../services/commandCenter/sellerRegistrationAlertService').notifyAfterCommit({ sellerProfileId, trigger: existing ? 'capability_added' : 'registered' });
+    // An existing Individual Seller or buyer who upgrades must keep this visit's campaign too. Stitch only claims touches no one
+    // has claimed yet, so it is safe to run on every professional application (previously skipped when a profile existed).
+    attributionStitch(req);
     if (!existing) require('../services/conversionService').emit('seller_inquiry', { ...require('../services/conversionService').ctxFromReq(req), userId: req.user.id, visitorId: visitorIdFrom(req), subjectType: 'seller_profile', subjectId: sellerProfileId });
     // Funnel visibility (R-1): a NEW professional seller profile is a seller registration, exactly like /enroll records one.
     // An upgrade of an existing profile was already counted when that profile was created.

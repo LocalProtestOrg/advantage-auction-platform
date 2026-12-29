@@ -1102,3 +1102,23 @@ async function runStaffAlertRetry() {
   }
 }
 setInterval(runStaffAlertRetry, STAFF_ALERT_RETRY_INTERVAL_MS);
+
+// ── Command Center: retry owner seller-registration alerts that failed, take the daily metric snapshot, and
+// refresh the cached Google reports when configured (each call is rate limited and never throws into the worker).
+async function runCommandCenterTick() {
+  try {
+    const out = await require('../services/commandCenter/sellerRegistrationAlertService').retryFailed();
+    if (out.retried) console.log('[command-center] alert retry', JSON.stringify(out));
+  } catch (err) { console.error(`[command-center] alert retry failed: ${err.message}`); }
+}
+setInterval(runCommandCenterTick, 3 * 60 * 1000);
+async function runCommandCenterDaily() {
+  try {
+    const s = await require('../services/commandCenter/snapshotService').captureDay({});
+    if (s.written) console.log('[command-center] snapshot', JSON.stringify(s));
+    const health = require('../services/commandCenter/integrationHealthService');
+    for (const p of ['ga4', 'search_console']) await health.refresh(p, {});
+  } catch (err) { console.error(`[command-center] daily job failed: ${err.message}`); }
+}
+setInterval(runCommandCenterDaily, 6 * 60 * 60 * 1000);
+setTimeout(runCommandCenterDaily, 2 * 60 * 1000);

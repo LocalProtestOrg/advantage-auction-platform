@@ -121,6 +121,7 @@
       { href: '/admin/staff.html', label: 'Staff & Permissions', perm: 'staff.view' },
     ] },
     { key: 'growth', label: 'Marketing', title: 'Marketing & Growth', links: [
+      { href: '/admin/command-center.html', label: 'Command Center' },
       { href: '/admin/director.html', label: 'Marketing Director', perm: 'members.view' },
       { href: '/admin/marketing-agency.html', label: 'Marketing Agency', perm: 'members.view' },
       { href: '/admin/sales.html', label: 'Sales & Marketing', perm: 'sales.view' },
