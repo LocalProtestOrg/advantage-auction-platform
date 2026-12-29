@@ -116,7 +116,7 @@
       d.readiness.search_console.missing.forEach(function (s) { if (steps.indexOf(s) < 0) steps.push(s); });
       if (steps.length) out.appendChild(card('Connect Google reporting', h('ul', { class: 'steps' }, steps.map(function (s) { return h('li', { text: s }); })), 'Until these are done, search and analytics numbers are not shown, and nothing is estimated.'));
       var ga = (d.ga4 && d.ga4.payload && d.ga4.payload.sites) || {}; var gs = (d.search_console && d.search_console.payload && d.search_console.payload.sites) || {};
-      [['www', 'www.advantage.bid'], ['bid', 'bid.advantage.bid'], ['shared', 'Analytics property covering both sites']].forEach(function (p) { if (ga[p[0]] || gs[p[0]]) out.appendChild(siteBlock(p[1], ga[p[0]], gs[p[0]])); });
+      [['shared', 'Both websites combined'], ['www', 'www.advantage.bid (search only)'], ['bid', 'bid.advantage.bid (search only)']].forEach(function (p) { if (ga[p[0]] || gs[p[0]]) out.appendChild(siteBlock(p[1], ga[p[0]], gs[p[0]])); });
       out.appendChild(card('Notes', h('ul', { class: 'steps' }, d.site_notes.map(function (s) { return h('li', { text: s }); }))));
       var b = h('button', { class: 'btn', text: 'Refresh Google reports', onclick: function () { b.disabled = true; api('/integrations/refresh-all', 'POST').then(function () { say('Refresh finished.'); show(); }).catch(fail).then(function () { b.disabled = false; }); } });
       out.appendChild(b); return out;

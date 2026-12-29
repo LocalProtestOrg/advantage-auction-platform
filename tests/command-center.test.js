@@ -156,6 +156,26 @@ describe('Google reporting', () => {
     expect(payload.combined_note).toMatch(/twice/);
     expect(JSON.stringify(payload)).not.toMatch(/total_users_combined/);
   });
+  test('one domain property is split by website with a page filter and never summed', async () => {
+    const { generateKeyPairSync } = require('crypto');
+    const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+    const env = { GOOGLE_REPORTING_CREDENTIALS_JSON: JSON.stringify({ client_email: 'svc@x.iam.gserviceaccount.com', private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }) }), GSC_SITE: 'sc-domain:advantage.bid' };
+    const bodies = [];
+    const fetchFn = async (url, init) => {
+      if (String(url).includes('oauth2')) return { ok: true, status: 200, text: async () => JSON.stringify({ access_token: 'tok' }) };
+      if (String(url).includes('/sitemaps')) return { ok: true, status: 200, text: async () => JSON.stringify({ sitemap: [] }) };
+      const b = JSON.parse(init.body); bodies.push(b);
+      const n = b.dimensionFilterGroups ? (b.dimensionFilterGroups[0].filters[0].expression.includes('www') ? 30 : 70) : 100;
+      return { ok: true, status: 200, text: async () => JSON.stringify({ rows: [{ keys: b.dimensions.length ? ['k'] : undefined, clicks: n, impressions: n * 10, ctr: 0.1, position: 5 }] }) };
+    };
+    let payload = null; const runner = { query: async (sql, p) => { if (/INSERT INTO cc_integration_state/.test(sql)) payload = JSON.parse(p[5]); return { rows: [] }; } };
+    const out = await google.refresh('search_console', { env, fetchFn, runner, force: true });
+    expect(out.ok).toBe(true);
+    expect(payload.sites.shared.totals.clicks).toBe(100);           // the property's own total
+    expect(payload.sites.www.totals.clicks).toBe(30); expect(payload.sites.bid.totals.clicks).toBe(70);
+    expect(bodies.some((b) => b.dimensionFilterGroups && b.dimensionFilterGroups[0].filters[0].expression === '://bid.advantage.bid/')).toBe(true);
+    expect(payload.combined_note).toMatch(/do not add up/);
+  });
   test('search-assistant referrals are identified by referrer, kept internal', () => {
     expect(google.aiReferral('chatgpt.com')).toBe('chatgpt.com'); expect(google.aiReferral('perplexity.ai')).toBeTruthy(); expect(google.aiReferral('google')).toBeNull();
   });
