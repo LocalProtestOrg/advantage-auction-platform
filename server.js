@@ -777,6 +777,7 @@ app.use('/api/auction-partner', require('./src/routes/auctionPartner')); // Auct
 app.use('/api/admin/pricing', adminPricingRoutes);
 app.use('/api/admin/pricing-agreements', require('./src/routes/adminPricingAgreements'));
 app.use('/api/admin/owner-alerts', require('./src/routes/adminOwnerAlerts'));
+app.use('/api/admin/command-center', require('./src/routes/adminCommandCenter'));
 app.use('/api/admin/marketing-packages', require('./src/routes/adminMarketingPackages'));
 app.use('/api/admin/marketing-runtime', require('./src/routes/adminMarketingRuntime'));
 app.use('/api/admin/marketing-agency', require('./src/routes/adminMarketingAgency'));

@@ -28,6 +28,7 @@ const PREVIOUS = {
 };
 // Pages added to the nav (they existed but were reachable only by deep link). Visibility mirrors each page's API gate.
 const ADDED = {
+  '/admin/command-center.html': null,                    // role(['admin']) (Command Center)
   '/admin/event-partners.html': 'event_partners.view',     // requirePermission('event_partners.view')
   '/admin/marketing-agency.html': 'members.view',          // requirePermission('members.view')
   '/admin/marketing-packages.html': null,                  // role(['admin'])

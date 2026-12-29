@@ -4,7 +4,19 @@ The one platform-wide list of approved-but-not-started work and open launch chec
 their own detail (for example `docs/projects/professional-storefront-roadmap.md`); this list points to them. Per the
 Data Minimization and Focused Development principle in CLAUDE.md, nothing here is built until the owner starts it.
 
-Last updated: 2026-11-16 (launch checklist: completed steps marked, New Jersey pilot, purchase-then-full-refund test).
+Last updated: 2026-12-29 (Command Center built on branch, awaiting owner release authorization; see section 0).
+
+---
+
+## 0. Command Center (Admin) - built, awaiting owner release authorization (2026-12-29)
+
+Branch `feat/command-center`; design and counting rules in `docs/architecture/command-center.md`. Built and verified on the isolated full-stack environment; **not deployed, migration 233 not applied.**
+
+**Owner steps to release:** (1) approve the branch for merge; (2) `node scripts/prod-migrate-233.js --check`, then `--dry-run`, then apply; (3) deploy; (4) confirm seller alerts with the Communications test button.
+
+**Waiting on owner setup (nothing is estimated meanwhile):** Google Analytics and Search Console reporting (service account, property ids; steps in the architecture doc); software and other monthly expenses entered by hand so profit shows as complete; monthly revenue and profit goals; a monthly budget plan.
+
+**Future work, not started:** Google Ads and TikTok and ChatGPT Ads read-only spend reporting; social calendar delivery through the existing social publishing system (needs verified authorization); the daily executive digest delivery job (settings foundation exists, off); public statistics (designed, disabled, needs an explicit owner decision); per-page index coverage (Search Console URL Inspection).
 
 ---
 

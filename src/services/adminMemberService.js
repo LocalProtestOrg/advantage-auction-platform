@@ -287,6 +287,8 @@ async function convertToProfessional(userId, actorId, body = {}) {
   const { user: u, existing, sellerProfileId, newRole } = result;
   // The current database role is used by every request; drop this account's cached session state so it applies now.
   require('../lib/sessionTokens').forgetUser(u.id);
+  // Owner alert (Command Center): after the commit, best-effort, never awaited.
+  require('./commandCenter/sellerRegistrationAlertService').notifyAfterCommit({ sellerProfileId, trigger: existing ? 'capability_added' : 'admin_created' });
 
   // Best-effort follow-ups, as in self-service Professional enrollment (src/routes/sellers.js apply-professional).
   let organizationId = null;

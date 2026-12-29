@@ -401,6 +401,10 @@ router.post('/sellers/:sellerId/seller-type', auth, role(['admin']), idempotency
     // authoritative professional-provisioning path (self-serve enroll cannot create professionals, and
     // BD/marketplace provisioning never sets seller_type), so gating here closes the gap universally.
     const provisioning = await verificationService.requireVerificationForProfessional(sellerId, sellerType, req.user.id);
+    // Owner alert (Command Center): an existing account that just became a Professional Seller. After the change, never awaited.
+    if (before !== sellerType && !require('../constants/sellerTypes').PROFESSIONAL_SELLER_TYPES.includes(before) && require('../constants/sellerTypes').PROFESSIONAL_SELLER_TYPES.includes(sellerType)) {
+      require('../services/commandCenter/sellerRegistrationAlertService').notifyAfterCommit({ sellerProfileId: sellerId, trigger: 'capability_added' });
+    }
     return res.json({ success: true, data: { ...out.rows[0], verification_required_before_publication: provisioning.applied } });
   } catch (err) {
     next(err);
