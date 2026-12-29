@@ -12,7 +12,7 @@ Question: are the first-party visitor counts (about 5,600 in 30 days, almost all
 
 Findings, 30 days of `page_view` events:
 - 5,656 visitor ids for 5,756 page views; 5,636 visitor ids (99.6%) appear exactly once. Only 2 ids were seen on more than one day.
-- 1,143 distinct network hashes; 566 of them carry 4 or more different visitor ids each (one network, many "new visitors").
+- 1,143 distinct network hashes; 567 of them carry 4 or more different visitor ids each (one network, many "new visitors").
 - 549 minutes in which one network produced 3 or more page views, each under a fresh visitor id.
 - Traffic is flat around the clock (300+ "visitors" an hour at 3 AM Eastern), not a daytime curve.
 - 99.9% carry no referrer, no campaign tag and no consent record (only 9 consent records, 5 referrers, 9 campaign-tagged visits). Landing pages are spread almost evenly over the home page, search, event and auction pages.
