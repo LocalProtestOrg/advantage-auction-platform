@@ -7,7 +7,8 @@
  * Credentials. A Google service account, supplied ONLY through the environment:
  *     GOOGLE_REPORTING_CREDENTIALS_JSON   the service account key (JSON text)
  *     GA4_PROPERTY_ID_WWW, GA4_PROPERTY_ID_BID   or one GA4_PROPERTY_ID when a single property covers both domains
- *     GSC_SITE_WWW, GSC_SITE_BID                 Search Console property, e.g. sc-domain:advantage.bid or https://www.advantage.bid/
+ *     GSC_SITE (a domain property such as sc-domain:advantage.bid covers every subdomain; split by website with a page filter), or
+ *     GSC_SITE_WWW, GSC_SITE_BID                 separate properties, e.g. https://www.advantage.bid/
  * The service account's email is added as a Viewer on the GA4 property and as a user on the Search Console property.
  * Nothing here ever prints, logs, stores or returns a credential. Without credentials every call returns a status with the
  * exact setup steps instead of numbers.
@@ -38,21 +39,21 @@ function credentials(env = process.env) {
 
 function config(env = process.env) {
   const prop = { www: env.GA4_PROPERTY_ID_WWW || null, bid: env.GA4_PROPERTY_ID_BID || null, shared: env.GA4_PROPERTY_ID || null };
-  const gsc = { www: env.GSC_SITE_WWW || null, bid: env.GSC_SITE_BID || null };
+  const gsc = { www: env.GSC_SITE_WWW || null, bid: env.GSC_SITE_BID || null, shared: env.GSC_SITE || null };
   return { creds: !!credentials(env), ga4: prop, gsc };
 }
 
 const SETUP = {
   credentials: 'Create a Google Cloud service account (no billing needed), create a JSON key, and set it as the environment variable GOOGLE_REPORTING_CREDENTIALS_JSON on the Railway service. Enable the "Google Analytics Data API" and the "Google Search Console API" for that Google Cloud project.',
   ga4: 'In Google Analytics, open Admin, Property access management, and add the service account email as a Viewer. Then set GA4_PROPERTY_ID_WWW and GA4_PROPERTY_ID_BID (numeric property ids), or GA4_PROPERTY_ID if one property covers both sites.',
-  gsc: 'In Search Console, open Settings, Users and permissions, and add the service account email as a Restricted user for each property. Then set GSC_SITE_WWW and GSC_SITE_BID (for example sc-domain:advantage.bid, or https://www.advantage.bid/).',
+  gsc: 'In Search Console, open Settings, Users and permissions, and add the service account email as a Restricted user for each property. Then set GSC_SITE (one domain property such as sc-domain:advantage.bid, which covers every website on the domain), or GSC_SITE_WWW and GSC_SITE_BID for separate properties.',
 };
 
 /** Missing pieces for each Google source, as plain steps. */
 function readiness(env = process.env) {
   const c = config(env);
   const ga4Ids = [c.ga4.www, c.ga4.bid, c.ga4.shared].filter(Boolean);
-  const gscIds = [c.gsc.www, c.gsc.bid].filter(Boolean);
+  const gscIds = [c.gsc.www, c.gsc.bid, c.gsc.shared].filter(Boolean);
   const ga4Missing = []; const gscMissing = [];
   if (!c.creds) { ga4Missing.push(SETUP.credentials); gscMissing.push(SETUP.credentials); }
   if (!ga4Ids.length) ga4Missing.push(SETUP.ga4);
@@ -128,17 +129,17 @@ async function ga4Property(propertyId, range, { env = process.env, fetchFn = fet
   };
 }
 
-async function gscQuery(token, site, range, dimensions, { rowLimit = 25, fetchFn = fetch } = {}) {
+async function gscQuery(token, site, range, dimensions, { rowLimit = 25, fetchFn = fetch, pageContains = null } = {}) {
   const j = await http(fetchFn, `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/searchAnalytics/query`, {
     method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ startDate: range.from, endDate: range.to, dimensions, rowLimit }) });
+    body: JSON.stringify({ startDate: range.from, endDate: range.to, dimensions, rowLimit, ...(pageContains ? { dimensionFilterGroups: [{ groupType: 'and', filters: [{ dimension: 'page', operator: 'contains', expression: pageContains }] }] } : {}) }) });
   return j.rows || [];
 }
 const gscRow = (r) => ({ clicks: r.clicks, impressions: r.impressions, ctr: r.ctr, position: r.position });
 
-async function searchConsoleSite(site, range, { env = process.env, fetchFn = fetch } = {}) {
+async function searchConsoleSite(site, range, { env = process.env, fetchFn = fetch, pageContains = null } = {}) {
   const token = await accessToken(GSC_SCOPE, { env, fetchFn });
-  const q = (dims, rowLimit) => gscQuery(token, site, range, dims, { rowLimit, fetchFn });
+  const q = (dims, rowLimit) => gscQuery(token, site, range, dims, { rowLimit, fetchFn, pageContains });
   const total = (await q([], 1))[0];
   const queries = await q(['query'], 25); const pages = await q(['page'], 25); const countries = await q(['country'], 10); const devices = await q(['device'], 5);
   const sitemaps = await http(fetchFn, `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(site)}/sitemaps`, { headers: { Authorization: `Bearer ${token}` } }).catch((e) => ({ error: reasonOf(e) }));
@@ -189,7 +190,15 @@ async function refresh(provider, { days = 28, env = process.env, fetchFn = fetch
       const sites = {};
       if (c.gsc.www) sites.www = await searchConsoleSite(c.gsc.www, range, { env, fetchFn });
       if (c.gsc.bid) sites.bid = await searchConsoleSite(c.gsc.bid, range, { env, fetchFn });
-      payload = { sites };
+      // One domain property (sc-domain:advantage.bid) covers every subdomain. Its own total is the combined figure, so nothing is
+      // added together; each website is the same property filtered to that host's pages.
+      if (c.gsc.shared) {
+        sites.shared = await searchConsoleSite(c.gsc.shared, range, { env, fetchFn });
+        if (!sites.www) sites.www = await searchConsoleSite(c.gsc.shared, range, { env, fetchFn, pageContains: '://www.advantage.bid/' });
+        if (!sites.bid) sites.bid = await searchConsoleSite(c.gsc.shared, range, { env, fetchFn, pageContains: '://bid.advantage.bid/' });
+        payload_note = 'The domain property total is the combined figure. Each website is the same property filtered to its own pages, so the two do not add up to more than the total.';
+      }
+      payload = { sites, combined_note: payload_note };
     }
     await saveState(runner, provider, { ok: true, payload, range });
     return { ok: true };
