@@ -4,19 +4,21 @@ The one platform-wide list of approved-but-not-started work and open launch chec
 their own detail (for example `docs/projects/professional-storefront-roadmap.md`); this list points to them. Per the
 Data Minimization and Focused Development principle in CLAUDE.md, nothing here is built until the owner starts it.
 
-Last updated: 2026-12-29 (Command Center built on branch, awaiting owner release authorization; see section 0).
+Last updated: 2026-12-29 (Command Center live in production).
 
 ---
 
-## 0. Command Center (Admin) - built, awaiting owner release authorization (2026-12-29)
+## 0. Command Center (Admin) - LIVE in production (2026-12-29)
 
-Branch `feat/command-center`; design and counting rules in `docs/architecture/command-center.md`. Built and verified on the isolated full-stack environment; **not deployed, migration 233 not applied.**
+PR #90 merged to main `216931d` and deployed; migration 233 applied to production (12 `cc_*` tables, existing data counts unchanged). Page: `https://bid.advantage.bid/admin/command-center.html` (Admin sign-in). Design and counting rules: `docs/architecture/command-center.md`.
 
-**Owner steps to release:** (1) approve the branch for merge; (2) `node scripts/prod-migrate-233.js --check`, then `--dry-run`, then apply; (3) deploy; (4) confirm seller alerts with the Communications test button.
+Verified: all seven sections read production data with no unavailable metric; public statistics key absent and no public route (404); anonymous access redirected or 401; health OK, Stripe live and consistent; daily snapshot job ran. Owner alert destinations in production: two owner notice emails and one verified owner text number (a second configured number is NOT verified and is not texted).
 
-**Waiting on owner setup (nothing is estimated meanwhile):** Google Analytics and Search Console reporting (service account, property ids; steps in the architecture doc); software and other monthly expenses entered by hand so profit shows as complete; monthly revenue and profit goals; a monthly budget plan.
+**Still waiting on owner setup (nothing is estimated meanwhile):** Google Analytics and Search Console reporting (service account, property ids; steps in the architecture doc); software and other monthly expenses so profit stops showing as partial; monthly revenue and profit goals; a monthly budget plan; verify the second owner phone number (0770) if it should also receive texts.
 
-**Future work, not started:** Google Ads and TikTok and ChatGPT Ads read-only spend reporting; social calendar delivery through the existing social publishing system (needs verified authorization); the daily executive digest delivery job (settings foundation exists, off); public statistics (designed, disabled, needs an explicit owner decision); per-page index coverage (Search Console URL Inspection).
+**Staging:** the staging service outbound email is deliberately pointed at a dead host (`SMTP_HOST=outbound-mail-disabled.invalid`; original `email-smtp.us-east-1.amazonaws.com`). Restore it only if staging email testing is needed.
+
+**Future work, not started:** Google Ads, TikTok and ChatGPT Ads read-only spend reporting; social calendar delivery through the existing social publishing system (needs verified authorization); the daily executive digest delivery job (settings exist, off); public statistics (designed, disabled, needs an explicit owner decision); per-page index coverage.
 
 ---
 
