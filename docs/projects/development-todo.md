@@ -16,6 +16,8 @@ Verified: all seven sections read production data with no unavailable metric; pu
 
 **Still waiting on owner setup (nothing is estimated meanwhile):** Google Analytics and Search Console reporting (service account, property ids; steps in the architecture doc); software and other monthly expenses so profit stops showing as partial; monthly revenue and profit goals; a monthly budget plan; verify the second owner phone number (0770) if it should also receive texts.
 
+**Roadmap and visitor-data audit (2026-12-29):** `docs/projects/command-center-roadmap.md` (visitor counts are not reliable as people counts; budget intelligence and acquisition reporting are future work).
+
 **Staging:** the staging service outbound email is deliberately pointed at a dead host (`SMTP_HOST=outbound-mail-disabled.invalid`; original `email-smtp.us-east-1.amazonaws.com`). Restore it only if staging email testing is needed.
 
 **Future work, not started:** Google Ads, TikTok and ChatGPT Ads read-only spend reporting; social calendar delivery through the existing social publishing system (needs verified authorization); the daily executive digest delivery job (settings exist, off); public statistics (designed, disabled, needs an explicit owner decision); per-page index coverage.
