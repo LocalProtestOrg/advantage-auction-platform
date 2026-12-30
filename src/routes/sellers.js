@@ -338,7 +338,7 @@ router.post('/apply-professional', auth, async (req, res, next) => {
     if (!existing || becameProfessional) require('../services/commandCenter/sellerRegistrationAlertService').notifyAfterCommit({ sellerProfileId, trigger: existing ? 'capability_added' : 'registered' });
     // An existing Individual Seller or buyer who upgrades must keep this visit's campaign too. Stitch only claims touches no one
     // has claimed yet, so it is safe to run on every professional application (previously skipped when a profile existed).
-    attributionStitch(req);
+    if (!existing) attributionStitch(req);
     if (!existing) require('../services/conversionService').emit('seller_inquiry', { ...require('../services/conversionService').ctxFromReq(req), userId: req.user.id, visitorId: visitorIdFrom(req), subjectType: 'seller_profile', subjectId: sellerProfileId });
     // Funnel visibility (R-1): a NEW professional seller profile is a seller registration, exactly like /enroll records one.
     // An upgrade of an existing profile was already counted when that profile was created.
