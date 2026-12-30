@@ -101,6 +101,30 @@
       <div class="msg" id="rows-msg" role="status"></div>
     </div>
 
+    <div class="card" id="pipeline">
+      <h2>Preferred Business Partner pipeline</h2>
+      <p class="sub" style="margin:0 0 10px">Private and admin-only. A business qualifies only when you approve it individually below; nothing else (registering, being a seller, an existing prospect, a campaign or a location) qualifies it. Prospects are never counted as registered, verified or active partners. Approving a business changes no fee: the fee changes only when the business signs the agreement and you activate it above.</p>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Business</th><th>Stage</th><th>Follow-up</th><th>Category</th><th>Territory</th><th>Offer</th><th>Approved</th><th>Last activity</th><th></th></tr></thead>
+          <tbody id="pp-rows"><tr><td colspan="9" class="muted">Loading...</td></tr></tbody>
+        </table>
+      </div>
+      <div class="msg" id="pp-msg" role="status"></div>
+      <div id="pp-notes" class="card" hidden style="margin-top:10px;background:#f8fafc">
+        <h2 id="pp-notes-title">Notes</h2>
+        <div id="pp-activity" class="muted" style="font-size:12.5px;margin-bottom:8px"></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr 1fr">
+          <label>Type<select id="pp-kind"><option value="call">Telephone call</option><option value="note">Note</option><option value="email">Email</option><option value="research">Research</option><option value="decision">Decision</option></select></label>
+          <label>Outcome<input type="text" id="pp-outcome" maxlength="120" placeholder="e.g. interested, call back" /></label>
+          <label>Follow-up date<input type="date" id="pp-fu" /></label>
+        </div>
+        <label style="display:block;margin-top:8px;font-size:12px;font-weight:600;color:#475569">Note<textarea id="pp-body" maxlength="4000"></textarea></label>
+        <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="b" id="pp-add" type="button">Add note</button><span class="msg" id="pp-notes-msg" role="status"></span></div>
+        <ul id="pp-list" style="list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px;font-size:12.5px"></ul>
+      </div>
+    </div>
+
     <div class="card" id="designate">
       <h2>Place a company under Auction Partner protection</h2>
       <p class="sub" style="margin:0 0 10px">Find the company's directory listing, seller account or sales prospect. A record that resembles another company without a matching identifier is refused until the identity is reviewed.</p>
@@ -313,6 +337,67 @@
   });
 
   load(); loadCohorts();
+})();
+</script>
+<script>
+(function(){
+  var token=null; try{ token=localStorage.getItem('token'); }catch(e){}
+  var BASE='/api/admin/founding-partners', STAGES=[], open=null;
+  function api(m,u,b){ var o={method:m,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},credentials:'same-origin'}; if(b) o.body=JSON.stringify(b);
+    return fetch(u,o).then(function(r){ if(r.status===401){ location.href='/login.html?next='+encodeURIComponent(location.pathname); } return r.json(); }); }
+  function el(tag,props,kids){ var e=document.createElement(tag); Object.keys(props||{}).forEach(function(k){ if(k==='text') e.textContent=props[k]; else e.setAttribute(k,props[k]); }); (kids||[]).forEach(function(c){ e.appendChild(c); }); return e; }
+  function msg(id,t,ok){ var e=document.getElementById(id); e.textContent=t||''; e.className='msg '+(ok?'ok':'err'); }
+  function patch(id,body){ return api('PATCH',BASE+'/'+id+'/pipeline',body).then(function(d){ if(!d.success){ msg('pp-msg',d.message||'Not saved.'); return false; } msg('pp-msg','Saved.',true); return true; }); }
+  function field(r,key,type){ var i=el('input',{type:type||'text',value:r[key]?String(r[key]).slice(0,type==='date'?10:200):'','aria-label':key}); i.style.width=type==='date'?'9.5em':'11em';
+    i.addEventListener('change',function(){ var b={}; b[key]=i.value||null; patch(r.id,b); }); return i; }
+  function row(r){
+    var tr=el('tr'); tr.appendChild(el('td',{},[el('b',{text:r.display_name}),el('div',{class:'muted',text:(r.market||'')+' - '+r.status})]));
+    var sel=el('select',{'aria-label':'Stage'}); STAGES.forEach(function(s){ var o=el('option',{value:s.key,text:s.label}); if(s.key===r.pipeline_stage) o.selected=true; sel.appendChild(o); });
+    sel.addEventListener('change',function(){ patch(r.id,{pipeline_stage:sel.value}).then(function(ok){ if(!ok) load(); }); });
+    tr.appendChild(el('td',{},[sel]));
+    tr.appendChild(el('td',{},[field(r,'follow_up_date','date')])); tr.appendChild(el('td',{},[field(r,'seller_category')]));
+    tr.appendChild(el('td',{},[field(r,'territory')])); tr.appendChild(el('td',{},[field(r,'assigned_offer')]));
+    var ap=el('td'); if(r.exemption_approved_at){ ap.appendChild(el('span',{class:'pill p-yes',text:'Approved '+String(r.exemption_approved_at).slice(0,10)})); }
+    else { ap.appendChild(el('span',{class:'pill p-no',text:'Not approved - standard pricing'})); }
+    tr.appendChild(ap);
+    tr.appendChild(el('td',{class:'num',text:r.last_activity_at?String(r.last_activity_at).slice(0,10):'-'}));
+    var acts=el('td'); var box=el('div',{class:'actions'});
+    var nb=el('button',{class:'b g sm',type:'button',text:'Notes'}); nb.addEventListener('click',function(){ showNotes(r); }); box.appendChild(nb);
+    if(r.status!=='ended'){
+      if(!r.exemption_approved_at){ var ab=el('button',{class:'b sm',type:'button',text:'Approve this business'}); ab.addEventListener('click',function(){
+        var note=window.prompt('Approve '+r.display_name+' for the Preferred Business Partner offer. This does not change any fee. Write why (required):'); if(!note) return;
+        api('POST',BASE+'/'+r.id+'/approve-exemption',{note:note}).then(function(d){ if(!d.success) msg('pp-msg',d.message||'Not approved.'); else { msg('pp-msg','Approved.',true); load(); } }); }); box.appendChild(ab); }
+      else if(!(r.status==='active'&&r.fee_applied_at&&!r.fee_restored_at)){ var rb=el('button',{class:'b g sm',type:'button',text:'Withdraw approval'}); rb.addEventListener('click',function(){
+        if(!window.confirm('Withdraw approval for '+r.display_name+'?')) return;
+        api('POST',BASE+'/'+r.id+'/revoke-exemption',{reason:'withdrawn in Admin'}).then(function(d){ if(!d.success) msg('pp-msg',d.message||'Not withdrawn.'); else { msg('pp-msg','Withdrawn.',true); load(); } }); }); box.appendChild(rb); }
+    }
+    acts.appendChild(box); tr.appendChild(acts); return tr;
+  }
+  function showNotes(r){
+    open=r; var box=document.getElementById('pp-notes'); box.hidden=false; document.getElementById('pp-notes-title').textContent='Notes: '+r.display_name;
+    api('GET',BASE+'/'+r.id+'/notes').then(function(d){
+      var list=document.getElementById('pp-list'); while(list.firstChild) list.removeChild(list.firstChild);
+      if(!d.success){ msg('pp-notes-msg',d.message||'Could not load.'); return; }
+      var a=d.activity||{}; document.getElementById('pp-activity').textContent='Seller account: '+(a.account_claimed?'created':'none yet')+' | Auctions published under the program: '+(a.published_auctions==null?'unknown':a.published_auctions)+' | Last activity: '+(a.last_activity_at?String(a.last_activity_at).slice(0,10):'none');
+      (d.data||[]).forEach(function(n){ list.appendChild(el('li',{style:'background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:6px 8px'},[
+        el('div',{class:'muted',text:String(n.created_at).slice(0,16).replace('T',' ')+' | '+n.kind+(n.outcome?' | '+n.outcome:'')+(n.author?' | '+n.author:'')+(n.follow_up_date?' | follow up '+String(n.follow_up_date).slice(0,10):'')}),el('div',{text:n.body})])); });
+      if(!(d.data||[]).length) list.appendChild(el('li',{class:'muted',text:'No notes yet.'}));
+    });
+  }
+  document.getElementById('pp-add').addEventListener('click',function(){
+    if(!open) return; var body=document.getElementById('pp-body').value;
+    api('POST',BASE+'/'+open.id+'/notes',{kind:document.getElementById('pp-kind').value,outcome:document.getElementById('pp-outcome').value,follow_up_date:document.getElementById('pp-fu').value||null,body:body}).then(function(d){
+      if(!d.success){ msg('pp-notes-msg',d.message||'Not saved.'); return; } msg('pp-notes-msg','Added.',true); document.getElementById('pp-body').value=''; showNotes(open); load(); });
+  });
+  function load(){
+    api('GET',BASE+'/stages').then(function(s){ STAGES=s.data||[]; return api('GET',BASE); }).then(function(d){
+      var tb=document.getElementById('pp-rows'); while(tb.firstChild) tb.removeChild(tb.firstChild);
+      var rows=(d.data||[]).filter(function(r){ return r.status!=='ended'; });
+      if(!rows.length){ tb.appendChild(el('tr',{},[el('td',{colspan:'9',class:'muted',text:'No records yet.'})])); return; }
+      rows.forEach(function(r){ tb.appendChild(row(r)); });
+    });
+  }
+  load();
 })();
 </script>
 </body>

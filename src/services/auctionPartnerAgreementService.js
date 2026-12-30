@@ -121,9 +121,10 @@ function readToken(token, now = Date.now()) {
 /** Issue an invitation link for a reserved prospect. Super Admin (route enforces). Audited. Sends nothing. */
 async function issueInvite(foundingPartnerId, { actorId, days = INVITE_DAYS, runner = db } = {}) {
   if (!actorId) throw err(401, 'ACTOR_REQUIRED', 'An acting administrator is required.');
-  const fp = (await runner.query(`SELECT id, status, seller_profile_id, display_name FROM founding_partners WHERE id = $1`, [foundingPartnerId])).rows[0];
+  const fp = (await runner.query(`SELECT id, status, seller_profile_id, display_name, exemption_approved_at FROM founding_partners WHERE id = $1`, [foundingPartnerId])).rows[0];
   if (!fp) throw err(404, 'NOT_FOUND', 'Record not found.');
   if (fp.status !== 'prospect') throw err(409, 'NOT_A_PROSPECT', 'Invitations are only for reserved prospects (this record is ' + fp.status + ').');
+  if (!fp.exemption_approved_at) throw err(409, 'EXEMPTION_NOT_APPROVED', 'This business has not been individually approved. Approve it on the partner page before inviting.');
   await ensureTemplate({ actorId, runner });                    // the version the partner will see exists before the link does
   const now = Math.floor(Date.now() / 1000);
   const d = Math.min(Math.max(Number(days) || INVITE_DAYS, 1), 90);

@@ -19,7 +19,7 @@ function mockReset() {
   mockDb.q = [];
   mockDb.s = {
     fps: new Map([
-      ['fp-1', { id: 'fp-1', status: 'prospect', seller_profile_id: null, display_name: 'Gulf Coast Estate Sales', market: 'houston', fee_applied_at: null, fee_restored_at: null, intro_end_date: null }],
+      ['fp-1', { id: 'fp-1', status: 'prospect', exemption_approved_at: new Date('2026-12-30T12:00:00Z'), seller_profile_id: null, display_name: 'Gulf Coast Estate Sales', market: 'houston', fee_applied_at: null, fee_restored_at: null, intro_end_date: null }],
       ['fp-2', { id: 'fp-2', status: 'prospect', seller_profile_id: null, display_name: 'Harbor Estates', market: 'ny_tristate', fee_applied_at: null, fee_restored_at: null, intro_end_date: null }],
       ['fp-ended', { id: 'fp-ended', status: 'ended', seller_profile_id: null, display_name: 'Old Co', market: 'houston' }],
     ]),
@@ -35,7 +35,7 @@ async function mockHandle(sql, p = []) {
   const s = String(sql).replace(/\s+/g, ' ').trim(); const st = mockDb.s; mockDb.q.push(s);
   const rows = (r) => ({ rows: r, rowCount: r.length });
   if (/^SELECT id, status, seller_profile_id, display_name, market FROM founding_partners WHERE id = \$1/.test(s)) { const f = st.fps.get(p[0]); return rows(f ? [Object.assign({}, f)] : []); }
-  if (/^SELECT id, status, seller_profile_id, display_name FROM founding_partners WHERE id = \$1/.test(s)) { const f = st.fps.get(p[0]); return rows(f ? [Object.assign({}, f)] : []); }
+  if (/^SELECT id, status, seller_profile_id, display_name, exemption_approved_at FROM founding_partners WHERE id = \$1/.test(s)) { const f = st.fps.get(p[0]); return rows(f ? [Object.assign({}, f)] : []); }
   if (/event_type = 'founding_partner\.invites_revoked'/.test(s) && /^SELECT 1 FROM audit_log/.test(s)) {
     return rows(st.revoked.filter((r) => r.id === p[0] && r.at >= p[1]).map(() => ({ x: 1 })));
   }
@@ -124,6 +124,10 @@ describe('invitations', () => {
     expect(writeAuditLog).toHaveBeenCalledWith(expect.objectContaining({ event_type: 'founding_partner.invite_issued', entity_id: 'fp-1' }));
     await expect(ap.issueInvite('fp-ended', { actorId: 'admin-1' })).rejects.toMatchObject({ code: 'NOT_A_PROSPECT' });
     await expect(ap.issueInvite('fp-1', {})).rejects.toMatchObject({ code: 'ACTOR_REQUIRED' });
+  });
+  test('an invitation cannot be issued for a business the owner has not individually approved', async () => {
+    mockDb.s.fps.get('fp-1').exemption_approved_at = null;
+    await expect(ap.issueInvite('fp-1', { actorId: 'admin-1' })).rejects.toMatchObject({ code: 'EXEMPTION_NOT_APPROVED' });
   });
   test('an ended (inactive) record, an expired link, or a revoked link is refused with one generic message', async () => {
     await expect(ap.resolveInvite(invite('fp-ended'))).rejects.toMatchObject({ code: 'INVITE_INVALID' });

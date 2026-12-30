@@ -89,6 +89,26 @@ router.post('/:id/activate', idParam, manage, wrap(async (req, res) => {
   res.json({ success: true, data: await fp.activate(req.params.id, { sellerProfileId: sellerProfileId || null, actorId: req.user.id }) });
 }));
 
+// Preferred Business Partner: individual approval (the ONLY way a business qualifies), pipeline fields and contact notes.
+const pp = require('../services/acquisition/preferredPartnerService');
+router.get('/stages', wrap(async (req, res) => { res.json({ success: true, data: pp.STAGES.map(([key, label]) => ({ key, label })) }); }));
+router.post('/:id/approve-exemption', idParam, manage, wrap(async (req, res) => {
+  res.json({ success: true, data: await pp.approveExemption(req.params.id, { actorId: req.user.id, note: (req.body || {}).note }) });
+}));
+router.post('/:id/revoke-exemption', idParam, manage, wrap(async (req, res) => {
+  res.json({ success: true, data: await pp.revokeExemption(req.params.id, { actorId: req.user.id, reason: (req.body || {}).reason }) });
+}));
+router.patch('/:id/pipeline', idParam, manage, wrap(async (req, res) => {
+  res.json({ success: true, data: await pp.setPipeline(req.params.id, req.body || {}, { actorId: req.user.id }) });
+}));
+router.get('/:id/notes', idParam, wrap(async (req, res) => {
+  res.json({ success: true, data: await pp.listNotes(req.params.id), activity: await pp.activity(req.params.id) });
+}));
+router.post('/:id/notes', idParam, manage, wrap(async (req, res) => {
+  const b = req.body || {};
+  res.status(201).json({ success: true, data: await pp.addNote(req.params.id, { actorId: req.user.id, kind: b.kind, body: b.body, outcome: b.outcome, followUpDate: b.follow_up_date }) });
+}));
+
 router.post('/:id/restore-fee', idParam, manage, wrap(async (req, res) => {
   res.json({ success: true, data: await fp.restoreFee(req.params.id, { actorId: req.user.id, returnPlatformFeeBps: (req.body || {}).return_platform_fee_bps }) });
 }));

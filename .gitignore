@@ -79,3 +79,6 @@ certification/sasha-phone/reports/
 
 # Personal Claude Code approvals (shared rules live in .claude/settings.json)
 .claude/settings.local.json
+
+# Private partner prospect data (third-party business contact details). Never commit.
+scripts/data/
