@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: probe-r0
+  group: probe-r3-log
   cancel-in-progress: false
 
 env:
@@ -67,6 +67,7 @@ jobs:
           npx jest tests/browser/seller-profile-switches.browser.test.js tests/browser/auth-pages-video.browser.test.js --runInBand --forceExit --json --outputFile=jest-journeys.json; r1=$?
           npx jest tests/browser/storefront-experience.browser.test.js -t 'registration offers it' --runInBand --forceExit; r2=$?
           echo PROBE_RESULT seller_auth=$r1 storefront=$r2
+          echo '--- probe errors ---'; cat /tmp/probe-errors.log 2>/dev/null | head -40 || true; echo '--- end ---'
           exit $((r1 + r2))
       # A suite that failed is run once more, alone, so a slow or stalled test environment on the runner is told apart
       # from a real product failure (the report classifies: passed on retry = flaky; setup failed twice = not tested).

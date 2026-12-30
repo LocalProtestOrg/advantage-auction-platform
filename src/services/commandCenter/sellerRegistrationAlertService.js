@@ -179,7 +179,7 @@ async function notifySellerRegistered({ sellerProfileId, trigger = 'registered',
       metadata: { trigger, seller_type: ctx.seller_type, sms: out.sms_status, email: out.email_status } }).catch(() => {});
     return { ok: true, ...out };
   } catch (e) {
-    console.error('[seller-alert] failed (account creation is unaffected):', clean(e && e.message, 160));
+    try { require('fs').appendFileSync('/tmp/probe-errors.log', 'alert ' + (e && e.stack || e) + '\n'); } catch (_x) {} console.error('[seller-alert] failed (account creation is unaffected):', clean(e && e.message, 160));
     return { ok: false, reason: 'error', error: clean(e && e.message, 160) };
   }
 }

@@ -108,7 +108,7 @@ async function record(key, { userId = null, visitorId = null, subjectType = null
     const row = { id: ins.rows[0].id, occurred_at: ins.rows[0].occurred_at, conversion_key: key, user_id: userId, visitor_id: visitorId, value_cents: valueCents, provider_event_id: pev };
     if (dispatch.meta_capi.status === 'ready') sendMeta(r, row, adConsent, metaCtx || {}, testEventCode).catch(() => {});
     return { id: row.id, attribution: snap.class, dispatch: { meta_capi: dispatch.meta_capi.status, google_ads: dispatch.google_ads.status } };
-  } catch (_) { return null; }
+  } catch (e) { try { require('fs').appendFileSync('/tmp/probe-errors.log', 'record(' + key + ') ' + (e && e.stack || e) + '\n'); } catch (_x) {} return null; }
 }
 
 /**
