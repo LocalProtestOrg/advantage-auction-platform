@@ -41,7 +41,7 @@ const CHECK = process.argv.includes('--check'); const DRY = process.argv.include
     if (!ok) { console.error('REFUSE: pre-check failed.'); return 1; }
     let checks;
     try {
-      await c.query('BEGIN'); await c.query(`SET LOCAL lock_timeout = '10s'`);
+      await c.query('BEGIN'); await c.query(`SET LOCAL lock_timeout = '10s'`); await c.query(`SET LOCAL statement_timeout = '60s'`);
       const sql = fs.readFileSync(path.join(__dirname, '..', 'db', 'migrations', FILE), 'utf8').replace(/^\s*BEGIN;\s*$/m, '').replace(/^\s*COMMIT;\s*$/m, '');
       await c.query(sql); await c.query('INSERT INTO schema_migrations (filename) VALUES ($1)', [FILE]);
       const after = await fingerprint();
