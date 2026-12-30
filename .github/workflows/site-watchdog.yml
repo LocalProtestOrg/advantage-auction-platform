@@ -38,7 +38,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Browser checks (read-only)
         env:
-          WATCHDOG_INGEST_KEY: ${{ secrets.WATCHDOG_INGEST_KEY }}
+          WATCHDOG_INGEST_KEY: ''
         run: node scripts/watchdog-browser.js --out watchdog-production.json
       - uses: actions/upload-artifact@v4
         if: always()
@@ -78,7 +78,7 @@ jobs:
       - name: Report journeys
         if: always()
         env:
-          WATCHDOG_INGEST_KEY: ${{ secrets.WATCHDOG_INGEST_KEY }}
+          WATCHDOG_INGEST_KEY: ''
         run: node scripts/watchdog-browser.js --report-journeys jest-journeys.json --retry jest-journeys-retry.json --out watchdog-journeys.json
       - uses: actions/upload-artifact@v4
         if: always()
