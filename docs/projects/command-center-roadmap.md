@@ -43,3 +43,18 @@ Per website (www.advantage.bid and bid.advantage.bid) without adding people twic
 - Recommendations for reallocating the approved budget, each labelled "reliable trend" or "insufficient data" with the sample size, never auto-applied.
 - Integration with the financial and growth calculator.
 Guardrails: no autonomous spend increase, campaign change or ad publishing. Needs: campaign tags on registrations (attribution fix deployed), ad spend ingestion, and enough conversions to be meaningful.
+
+## Google reporting connection (status 2026-12-30)
+Confirmed configuration (none of this is secret):
+- Google Analytics property ID 547790466; measurement ID G-JM5JYGNJ6H (one property covers www.advantage.bid and bid.advantage.bid; the Command Center splits it by website).
+- Search Console property `sc-domain:advantage.bid` (domain ownership verified by DNS TXT record; covers both sites). The Command Center reads it through `GSC_SITE`, shows the property total as the combined figure and each website as a page-filtered view, never summed.
+- Both Google reporting APIs are enabled. A dedicated read-only reporting service account exists and is enabled. Its key is stored in Railway production (`GOOGLE_REPORTING_CREDENTIALS_JSON`); it has never been printed, logged or committed. `GA4_PROPERTY_ID` is set in production.
+- Token test (2026-12-30): Google issues access tokens for both read-only scopes (`analytics.readonly`, `webmasters.readonly`) with the stored key.
+
+**External blocker.** Google Analytics ("This email doesn't match a Google Account") and Search Console ("Failed to add user, email not found") both reject the service account when granting it property access. This matches a service-account recognition problem other Google users report for December 2026. Until access can be granted, the Command Center shows setup status instead of Google numbers.
+
+Owner decisions (2026-12-30):
+- Preserve the integration and key. Do not regenerate the key, grant extra permissions or change production authentication.
+- Retry adding the service account for 48 hours (copy the address from Google Cloud, do not type it).
+- If it still fails, prepare a read-only OAuth fallback on a separate branch for review: read-only scopes only, limited to the approved Advantage.Bid properties, refresh token kept in Railway, existing service-account path preserved. Not deployed and no authentication change without owner approval. Known cost: while the consent screen is in testing, Google expires refresh tokens after about 7 days.
+- This must not delay advertising, marketing or recruitment work.
