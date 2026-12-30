@@ -200,7 +200,7 @@ describe('seller registration alerts: wiring', () => {
     expect(read('src', 'services', 'adminMemberService.js')).toMatch(/notifyAfterCommit/);
     expect(read('src', 'routes', 'admin.js')).toMatch(/notifyAfterCommit/);
     const svc = read('src', 'services', 'commandCenter', 'sellerRegistrationAlertService.js');
-    expect(svc).toMatch(/function notifyAfterCommit\(args\) \{ setImmediate/);
+    expect(svc).toMatch(/function notifyAfterCommit\(args\) \{ const t = setTimeout/);
   });
   test('an upgrade to Professional now keeps the visit campaign (attribution fix)', () => {
     const sellers = read('src', 'routes', 'sellers.js');

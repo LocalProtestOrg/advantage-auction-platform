@@ -185,7 +185,10 @@ async function notifySellerRegistered({ sellerProfileId, trigger = 'registered',
 }
 
 /** Fire and forget helper for route code: run after COMMIT, never awaited by the response. */
-function notifyAfterCommit(args) { setImmediate(() => { notifySellerRegistered(args).catch(() => {}); }); }
+// A short pause lets the request's own writes (registration conversions, attribution) finish first, so this extra
+// work never competes with them for the database connection. An owner notice a few seconds later loses nothing.
+const ALERT_DELAY_MS = 2500;
+function notifyAfterCommit(args) { const t = setTimeout(() => { notifySellerRegistered(args).catch(() => {}); }, ALERT_DELAY_MS); if (t.unref) t.unref(); }
 
 /** Retry channels that failed or never completed. Safe to call every few minutes. */
 async function retryFailed({ limit = 20, deps = null } = {}) {
