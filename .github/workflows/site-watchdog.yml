@@ -23,7 +23,7 @@ concurrency:
 
 env:
   BASE_URL: https://bid.advantage.bid
-  WATCHDOG_INGEST_URL: https://bid.advantage.bid/api/watchdog/ingest
+  WATCHDOG_INGEST_URL: ""
 
 jobs:
   production:
