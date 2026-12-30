@@ -185,7 +185,7 @@ async function notifySellerRegistered({ sellerProfileId, trigger = 'registered',
 }
 
 /** Fire and forget helper for route code: run after COMMIT, never awaited by the response. */
-function notifyAfterCommit(args) { setImmediate(() => { notifySellerRegistered(args).catch(() => {}); }); }
+function notifyAfterCommit(args) { setTimeout(() => { notifySellerRegistered(args).catch(() => {}); }, 3000); }
 
 /** Retry channels that failed or never completed. Safe to call every few minutes. */
 async function retryFailed({ limit = 20, deps = null } = {}) {

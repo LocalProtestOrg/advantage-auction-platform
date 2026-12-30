@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: probe-r0
+  group: probe-r4-delay
   cancel-in-progress: false
 
 env:
