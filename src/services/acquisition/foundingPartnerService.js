@@ -164,6 +164,8 @@ async function activate(id, { sellerProfileId, actorId } = {}) {
   if (!sellerProfileId) throw err(400, 'SELLER_REQUIRED', 'Choose the professional seller account.');
   const fp = await load(id);
   if (fp.status !== 'prospect') throw err(409, 'NOT_PROSPECT', 'Only a prospect can be activated (this record is ' + fp.status + ').');
+  // Exclusive, individually approved: no business qualifies for the fee exemption until the owner approves THAT company (migration 234).
+  if (!fp.exemption_approved_at) throw err(409, 'EXEMPTION_NOT_APPROVED', 'This business has not been individually approved for the fee exemption. Approve it on this page first.');
   const sp = (await db.query(`SELECT id, seller_type, platform_fee_bps FROM seller_profiles WHERE id = $1`, [sellerProfileId])).rows[0];
   if (!sp) throw err(404, 'NOT_FOUND', 'Seller account not found.');
   if (!PROFESSIONAL_SELLER_TYPES.includes(sp.seller_type)) {

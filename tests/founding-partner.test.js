@@ -40,7 +40,7 @@ function mockHandle(sql, p = []) {
     st.seq += 1; const id = 'fp-' + st.seq;
     const r = { id, company_id: p[0], organization_id: p[1], display_name: p[2], status: 'prospect', market: p[3], reason: p[4], internal_note: p[5],
       start_date: p[6], intro_end_date: p[7], intro_platform_fee_bps: p[8], return_platform_fee_bps: p[9], relationship_owner_user_id: p[10],
-      approved_by: p[11], seller_profile_id: null, fee_applied_at: null, fee_restored_at: null, prior_platform_fee_bps: null };
+      approved_by: p[11], exemption_approved_at: st.unapproved ? null : new Date('2026-12-30T12:00:00Z'), seller_profile_id: null, fee_applied_at: null, fee_restored_at: null, prior_platform_fee_bps: null };
     st.fps.set(id, r); return rows([Object.assign({}, r)]);
   }
   if (/^SELECT \* FROM founding_partners WHERE id = \$1/.test(s)) { const r = st.fps.get(p[0]); return rows(r ? [Object.assign({}, r)] : []); }
@@ -303,6 +303,14 @@ describe('program guards', () => {
     mockDb.state.signedAddenda.clear();
     await expect(fp.activate(rec.id, { sellerProfileId: 'S1', actorId: ADMIN })).rejects.toMatchObject({ code: 'ADDENDUM_NOT_SIGNED' });
     expect(mockDb.state.sellers.get('S1').platform_fee_bps).toBe(400);
+  });
+  test('an existing prospect that the owner has not individually approved can never be activated, even with a signed addendum', async () => {
+    stubIdentity();
+    mockDb.state.unapproved = true;
+    const rec = await designateDefault();
+    expect(rec.exemption_approved_at).toBeNull();
+    await expect(fp.activate(rec.id, { sellerProfileId: 'S1', actorId: ADMIN })).rejects.toMatchObject({ code: 'EXEMPTION_NOT_APPROVED' });
+    expect(mockDb.state.sellers.get('S1').platform_fee_bps).toBe(400);   // standard pricing untouched
   });
   test('only professional sellers can carry the introductory platform fee', async () => {
     stubIdentity();
